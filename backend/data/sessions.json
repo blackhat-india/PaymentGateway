@@ -1,0 +1,88 @@
+{
+  "3dz6UfQZnmZnCXmRI-h3wdfRfU-Dfyasdl-nCAudTDo": {
+    "kind": "admin",
+    "subject": "superadmin",
+    "expires_at": "2026-12-20T23:39:11.596126",
+    "created_at": "2026-12-13T23:39:11.596150"
+  },
+  "kkkOkF1FS4Zw86c-ALnAo2kATerhaaqMcyle-CUsjD6SgQ6e": {
+    "kind": "admin",
+    "subject": "ADM-MASTER",
+    "meta": {
+      "ip": "127.0.0.1",
+      "device": "Windows · Chrome",
+      "location": "Local / Private Network (India)"
+    },
+    "expires_at": "2026-12-22T18:57:48.978823",
+    "created_at": "2026-12-15T18:57:48.978935"
+  },
+  "INaF4eaKLRi1kNdHc_pHAYhQBxpBUuSYp3s6X-cMN-MaFD0m": {
+    "kind": "user",
+    "subject": "USR-0E497955",
+    "meta": {
+      "ip": "127.0.0.1",
+      "device": "Windows · Chrome",
+      "location": "Local / Private Network (India)"
+    },
+    "expires_at": "2026-12-22T20:19:15.109860",
+    "created_at": "2026-12-15T20:19:15.109893",
+    "last_seen_at": "2026-12-15T21:59:28.394760",
+    "updated_at": "2026-12-15T21:59:28.395028"
+  },
+  "Lu3JpsMsJ00Iikg2J70OZ7E9E6M_UgJrZlvdAhFT47yPg1Wq": {
+    "kind": "user",
+    "subject": "USR-0E497955",
+    "meta": {
+      "ip": "127.0.0.1",
+      "device": "Windows · Chrome",
+      "location": "Local / Private Network (India)"
+    },
+    "expires_at": "2026-12-22T20:29:24.113891",
+    "created_at": "2026-12-15T20:29:24.113940",
+    "last_seen_at": "2026-12-18T10:03:31.930018",
+    "updated_at": "2026-12-18T10:03:31.930321"
+  },
+  "LJHwDfNBBCZInwupSbtv8gRER84Aw4dOyk3vAhORxJtMw0D3": {
+    "session_id": "SES-AA6B53D6F2",
+    "kind": "admin",
+    "subject": "ADM-MASTER",
+    "auth_method": "email_otp",
+    "meta": {
+      "ip": "152.56.128.95",
+      "device": "Windows · Chrome",
+      "location": "Jamshedpur, Jharkhand, India"
+    },
+    "last_seen_at": "2026-12-15T21:48:06.372847",
+    "expires_at": "2027-01-14T21:48:06.372870",
+    "created_at": "2026-12-15T21:48:06.372847"
+  },
+  "kbGC7jVTYMRPwMeN6ZdtNnCo_-ULpRzwc8UNEWq23V06oQIn": {
+    "session_id": "SES-36B9F70466",
+    "kind": "admin",
+    "subject": "ADM-BEC06469",
+    "auth_method": "email_otp",
+    "meta": {
+      "ip": "152.56.128.95",
+      "device": "Windows · Chrome",
+      "location": "Jamshedpur, Jharkhand, India"
+    },
+    "last_seen_at": "2026-12-15T21:53:35.397501",
+    "expires_at": "2027-01-14T21:53:35.397555",
+    "created_at": "2026-12-15T21:53:35.397501"
+  },
+  "M_2qJmjbNzpDwKrKPBE8HfNycZ67YTo7VHGcJg1VR5li2MVO": {
+    "session_id": "SES-47917A362C",
+    "kind": "user",
+    "subject": "USR-C22A4653",
+    "auth_method": "email_otp",
+    "meta": {
+      "ip": "152.56.128.55",
+      "device": "Windows · Chrome",
+      "location": "Jamshedpur, Jharkhand, India"
+    },
+    "last_seen_at": "2026-12-18T10:12:17.320450",
+    "expires_at": "2027-01-17T10:10:23.591067",
+    "created_at": "2026-12-18T10:10:23.591041",
+    "updated_at": "2026-12-18T10:12:17.321339"
+  }
+}

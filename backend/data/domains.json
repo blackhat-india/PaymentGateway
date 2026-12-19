@@ -1,0 +1,99 @@
+{
+  "DOM-D796E6CC": {
+    "domain_id": "DOM-D796E6CC",
+    "user_id": "USR-B4D06260",
+    "domain": "reconx.site.je",
+    "url": "https://reconx.site.je",
+    "status": "REJECTED",
+    "admin_note": "Domain verification failed. Check URL and resubmit.",
+    "created_at": "2026-12-15T17:15:06.748929",
+    "verified_at": null,
+    "updated_at": "2026-12-15T20:38:03.406957"
+  },
+  "DOM-B3DFBF91": {
+    "domain_id": "DOM-B3DFBF91",
+    "user_id": "USR-B4D06260",
+    "domain": "localhost",
+    "url": "http://localhost",
+    "status": "APPROVED",
+    "admin_note": "Domain localhost verified and authorized for SecureSankalp payments.",
+    "created_at": "2026-12-15T17:15:06.749561",
+    "verified_at": "2026-12-15T19:18:55.045137",
+    "updated_at": "2026-12-15T19:18:55.045823"
+  },
+  "DOM-53918D6F": {
+    "domain_id": "DOM-53918D6F",
+    "user_id": "USR-B4D06260",
+    "domain": "127.0.0.1",
+    "url": "http://127.0.0.1",
+    "status": "APPROVED",
+    "admin_note": "Domain 127.0.0.1 verified and authorized for SecureSankalp payments.",
+    "created_at": "2026-12-15T17:15:06.750386",
+    "verified_at": "2026-12-15T19:18:52.725136",
+    "updated_at": "2026-12-15T19:18:52.725493"
+  },
+  "DOM-CE636DB7": {
+    "domain_id": "DOM-CE636DB7",
+    "user_id": "USR-0E497955",
+    "domain": "enthemexploits.site.je",
+    "url": "https://enthemexploits.site.je",
+    "status": "APPROVED",
+    "admin_note": "Domain enthemexploits.site.je verified and authorized for SecureSankalp payments.",
+    "created_at": "2026-12-15T17:19:04.861536",
+    "verified_at": "2026-12-15T19:18:40.749604",
+    "updated_at": "2026-12-15T19:18:40.754231"
+  },
+  "DOM-465FB9EB": {
+    "domain_id": "DOM-465FB9EB",
+    "user_id": "USR-0E497955",
+    "domain": "enthemteam.site.je",
+    "url": "https://enthemteam.site.je",
+    "status": "REJECTED",
+    "admin_note": "Domain verification failed. Check URL and resubmit.",
+    "created_at": "2026-12-15T20:15:03.180644",
+    "verified_at": null,
+    "updated_at": "2026-12-15T20:38:03.809987"
+  },
+  "DOM-1F75BBFA": {
+    "domain_id": "DOM-1F75BBFA",
+    "user_id": "USR-0E497955",
+    "domain": "localhost",
+    "url": "http://localhost",
+    "status": "APPROVED",
+    "admin_note": "Awaiting Admin domain verification",
+    "created_at": "2026-12-15T20:30:04.556305",
+    "verified_at": null
+  },
+  "DOM-174798AF": {
+    "domain_id": "DOM-174798AF",
+    "user_id": "USR-0E497955",
+    "domain": "127.0.0.1",
+    "url": "http://127.0.0.1",
+    "status": "APPROVED",
+    "admin_note": "Domain 127.0.0.1 verified and authorized for Live payments.",
+    "created_at": "2026-12-15T20:30:04.557257",
+    "verified_at": "2026-12-15T21:48:26.154165",
+    "updated_at": "2026-12-15T21:48:26.154567"
+  },
+  "DOM-C35556C4": {
+    "domain_id": "DOM-C35556C4",
+    "user_id": "USR-CBA518BC",
+    "domain": "localhost",
+    "url": "http://localhost",
+    "status": "APPROVED",
+    "admin_note": "",
+    "created_at": "2026-12-15T20:30:04.558190",
+    "verified_at": null
+  },
+  "DOM-7CACC538": {
+    "domain_id": "DOM-7CACC538",
+    "user_id": "USR-CBA518BC",
+    "domain": "127.0.0.1",
+    "url": "http://127.0.0.1",
+    "status": "REJECTED",
+    "admin_note": "Domain verification failed. Check URL and resubmit.",
+    "created_at": "2026-12-15T20:30:04.558961",
+    "verified_at": null,
+    "updated_at": "2026-12-15T20:37:22.459203"
+  }
+}

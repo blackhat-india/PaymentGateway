@@ -1,0 +1,88 @@
+{
+  "ss_test_a206af60bc29e76f": {
+    "key_id": "ss_test_a206af60bc29e76f",
+    "user_id": "USR-B4D06260",
+    "mode": "test",
+    "key_secret_hash": "5b0877a96667a5c2ff86b55b42569ec9686d2a99c7ee37805b892a1a72a75fd2",
+    "key_secret_enc": "gAAAAABrHyiht5G4XtYEJ6lPElSjSIkIXyOpAo1x3VJosIURibsjkXD25W3wR7Lh4qkosJVBmeyaPTHNlTQ89iuKzLVjDWR7pn1k3Z1THuUGohyEaSzKNjkCe-BLyEXj86ngswo2a3Yj",
+    "website_name": "ENTHEMPOWERED",
+    "allowed_domains": [
+      "reconx.site.je",
+      "localhost",
+      "127.0.0.1"
+    ],
+    "webhook_url": "",
+    "amount_limit": 10000.0,
+    "active": true,
+    "created_at": "2026-12-13T23:22:09.153796"
+  },
+  "ss_live_7a31fbec12735410": {
+    "key_id": "ss_live_7a31fbec12735410",
+    "user_id": "USR-B4D06260",
+    "mode": "live",
+    "key_secret_hash": "68f33c485643bb0eb9112fe3a0aa677654424acaec807898e95b9f16d9d778e8",
+    "key_secret_enc": "gAAAAABrH4LpSSKc9lagvQFfOCQMsbRRLabeflSAxGaGbTLqxL-Oc0PzOfhxalmF4vbdKBIYAToJS_Vcc53QTjUpar0NuIJp4PzfWBYzELRwg7anL6tPc_RMpgWyFSPN7ho5Wjs9HhQD",
+    "website_name": "ENTHEMPOWERED",
+    "allowed_domains": [
+      "localhost",
+      "127.0.0.1"
+    ],
+    "webhook_url": "",
+    "amount_limit": 1.0,
+    "active": true,
+    "created_at": "2026-12-14T05:47:21.476509",
+    "updated_at": "2026-12-15T19:18:52.730081"
+  },
+  "ss_test_8b9183dd010ac694": {
+    "key_id": "ss_test_8b9183dd010ac694",
+    "user_id": "USR-0E497955",
+    "mode": "test",
+    "key_secret_hash": "b7152490cc817f4270dafb7cd00db92b65b22b44773e3bb4c8bc70056e3a85ee",
+    "key_secret_enc": "gAAAAABrIZ_HZw2kSYt5ejb2JHChI1sC3uE8KSDR2OPFkB-63Vvkiw-_GYLOPtHK5lnWOZa6sPXMpvxEFe8Q8Y71EzlKjWGP_JAKRNC2ZFmC5x3K67TPjQDwvpzvnkahInpeqbP48tZd",
+    "website_name": "ENTHEMPOWERED",
+    "allowed_domains": [
+      "enthemteam.site.je",
+      "localhost",
+      "127.0.0.1"
+    ],
+    "allow_telegram_bot": true,
+    "webhook_url": "",
+    "amount_limit": 10000.0,
+    "active": true,
+    "created_at": "2026-12-15T20:15:03.186287"
+  },
+  "ss_test_90f074977a9a63bf": {
+    "key_id": "ss_test_90f074977a9a63bf",
+    "user_id": "USR-CBA518BC",
+    "mode": "test",
+    "key_secret_hash": "f55526d5e705cffd6972591fb7e443c930dde2e7fe9851b6f8a04fcd1a3048af",
+    "key_secret_enc": "gAAAAABrIaKEWxsaexvIf8XQVythWoCxcs6-WvXacyDFiEBhqXvAlyOeVmm0qeweIU2amy-iawl_8WcJqzcepFwAUXkkbby0B5YbgqU4EpZLAEx8cdBiqcnVdSIXYMb3MxCvzJbhbpBF",
+    "website_name": "BOT",
+    "allowed_domains": [
+      "localhost",
+      "127.0.0.1"
+    ],
+    "allow_telegram_bot": true,
+    "webhook_url": "",
+    "amount_limit": 10000.0,
+    "active": true,
+    "created_at": "2026-12-15T20:26:44.288537"
+  },
+  "ss_live_ff44a4c5983e875f": {
+    "key_id": "ss_live_ff44a4c5983e875f",
+    "user_id": "USR-0E497955",
+    "mode": "live",
+    "key_secret_hash": "75a355dfd13bd106b96ffafed36ffb83aada39a91d0e849b84222b8e2d7ec11d",
+    "key_secret_enc": "gAAAAABrIbI3Upx7Nib7mORytcn5GkIJVfaw4Oc-NelvLJQxQuenCSr3QbSQ6jWmiSFMSGlkWBZvyDYj6NKoZEs-ni9QD7ZDkmjfhh9PJy5t77pmqnzR-1W3yYw7SjY08fkJ4FYznO-x",
+    "website_name": "ENTHEMPOWERED",
+    "allowed_domains": [
+      "127.0.0.1"
+    ],
+    "allow_telegram_bot": true,
+    "webhook_url": "",
+    "amount_limit": 10000.0,
+    "active": true,
+    "created_at": "2026-12-15T21:33:43.332699",
+    "updated_at": "2026-12-15T21:48:26.159149"
+  }
+}

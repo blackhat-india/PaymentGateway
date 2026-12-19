@@ -1,0 +1,14 @@
+{
+  "CHL-E48C4957D11A": {
+    "challenge_id": "CHL-E48C4957D11A",
+    "purpose": "login",
+    "user_id": "USR-0E497955",
+    "email": "blackhatindia23@gmail.com",
+    "name": "BlackHat India",
+    "restoring": false,
+    "otp_hash": "5a304461bc47a58fb8a75ea52b03f51f9e84e932245cb49b366132835f5f911c",
+    "attempts": 0,
+    "expires_at": "2026-12-15T17:55:28.924780",
+    "last_sent_at": "2026-12-15T17:45:28.924809"
+  }
+}

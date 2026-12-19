@@ -1,0 +1,12 @@
+{
+  "ADM-BEC06469": {
+    "admin_id": "ADM-BEC06469",
+    "name": "Admin1",
+    "email": "blackhatindia23@gmail.com",
+    "password_hash": "420fdc662f63960761640e7bf10ec27a$be7079bf16f8bd70c528beee9417bc3afd7ccc3a9b367ccfe3c52400b51bc8ce",
+    "role": "ADMIN",
+    "active": true,
+    "added_by": "Super Administrator",
+    "created_at": "2026-12-15T21:52:07.174082"
+  }
+}
