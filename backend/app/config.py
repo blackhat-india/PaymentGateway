@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=str(BASE_DIR / ".env"), extra="ignore")
 
     BRAND_NAME: str = "SecureSankalp"
-    PUBLIC_BASE_URL: str = "http://localhost:8000"
+    PUBLIC_BASE_URL: str = "https://securesankalp.onrender.com"
 
     EMAIL_HOST: str = "imap.gmail.com"
     EMAIL_PORT: int = 993
@@ -25,9 +25,9 @@ class Settings(BaseSettings):
     MAIL_FROM_NAME: str = "SecureSankalp Payments"
     SUPPORT_EMAIL: str = "securesankalpbharat@gmail.com"
 
-    GOOGLE_CLIENT_ID: str = "yourclientid.apps.googleusercontent.com"
-    GOOGLE_CLIENT_SECRET: str = "yourclientsecret"
-    GOOGLE_REDIRECT_URI: str = "http://localhost:8000/api/auth/google/callback"
+    GOOGLE_CLIENT_ID: str = "767548847816-hv0ie42ti471ih73sm35nbofq9oervgq.apps.googleusercontent.com"
+    GOOGLE_CLIENT_SECRET: str = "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"
+    GOOGLE_REDIRECT_URI: str = "https://securesankalp.onrender.com/api/auth/google/callback"
 
     UPI_ID: str = "enthempowered@slc"
     UPI_PAYEE_NAME: str = "Payment"
