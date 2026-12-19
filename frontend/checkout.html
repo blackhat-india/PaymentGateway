@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure Checkout — SecureSankalp</title>
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+body { background: var(--surface); }
+
+.page { min-height: calc(100vh - 70px); padding: 34px 18px 24px; }
+.secure-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: var(--emerald-soft);
+  border: 1px solid var(--emerald-border);
+  color: var(--emerald-dark);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.stage { display: none; }
+.stage.on { display: block; animation: fadeUp 0.36s cubic-bezier(0.2, 0.85, 0.25, 1) both; }
+
+.shell {
+  max-width: 860px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 292px 1fr;
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  min-height: 560px;
+}
+
+body.embed-mode { background: #ffffff; height: 100vh; overflow: hidden; }
+body.embed-mode .topnav, body.embed-mode .footer { display: none !important; }
+body.embed-mode .page { height: 100vh; min-height: 100vh; padding: 0; }
+body.embed-mode .stage.on { height: 100vh; }
+body.embed-mode .shell {
+  max-width: 100%;
+  width: 100%;
+  height: 100vh;
+  min-height: 100vh;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+body.embed-mode .pad-close { padding-right: 38px; }
+
+.side {
+  background: #141917;
+  color: #ffffff;
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #222a26;
+}
+.m-row { display: flex; align-items: center; gap: 11px; }
+.m-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: var(--emerald);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.m-name { font-weight: 700; font-size: 15.5px; line-height: 1.25; }
+.m-sub { font-size: 11.5px; color: #95a39c; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.m-sub i { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); font-style: normal; }
+
+.amt-panel {
+  margin: 22px 0 16px;
+  padding: 16px;
+  border-radius: 14px;
+  background: #1c2320;
+  border: 1px solid #2a342f;
+}
+.amt-panel small { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #95a39c; font-weight: 700; }
+.amt-big { font-size: 33px; font-weight: 800; letter-spacing: -1px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.amt-note { font-size: 12.5px; color: #c4d0ca; margin-top: 4px; }
+
+.meta-box {
+  border-radius: 13px;
+  background: #1a201d;
+  border: 1px solid #27302c;
+  padding: 11px 14px;
+  font-size: 12px;
+}
+.meta-box div { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; }
+.meta-box span { color: #8f9d96; }
+.meta-box b { font-family: var(--mono); font-size: 11.5px; color: #e7eeea; }
+
+.timer-box {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 12px;
+  color: #95a39c;
+}
+.timer-box svg { width: 40px; height: 40px; transform: rotate(-90deg); flex-shrink: 0; }
+.timer-box circle { fill: none; stroke-width: 3.8; }
+.timer-box .bg { stroke: #28312d; }
+.timer-box .fg { stroke: var(--emerald); stroke-linecap: round; stroke-dasharray: 113; transition: stroke-dashoffset 1s linear; }
+.timer-box b { display: block; font-size: 16px; color: #ffffff; font-family: var(--mono); }
+
+.side-foot {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid #242d29;
+  font-size: 11px;
+  color: #8c9a93;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.main { padding: 24px 26px; display: flex; flex-direction: column; background: #ffffff; overflow-y: auto; }
+.view { display: none; flex: 1; flex-direction: column; }
+.view.on { display: flex; animation: slideStep 0.28s cubic-bezier(0.2, 0.85, 0.25, 1) both; }
+@keyframes slideStep { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: translateX(0); } }
+
+.v-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.v-head-left { display: flex; align-items: center; gap: 10px; }
+.v-head h2 { font-size: 18.5px; letter-spacing: -0.35px; }
+.v-sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+.back-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--ink);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+}
+.back-btn:hover { background: var(--surface); }
+
+.contact-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 13px;
+  border-radius: 11px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+.contact-chip button {
+  border: 0;
+  background: transparent;
+  color: var(--emerald-dark);
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 12.5px;
+}
+
+.sec-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 8px;
+}
+.method-btn {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 15px;
+  border: 1.5px solid var(--line);
+  border-radius: 13px;
+  background: #ffffff;
+  margin-bottom: 9px;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+.method-btn:hover:not(.disabled) {
+  border-color: var(--emerald);
+  background: var(--emerald-soft);
+  transform: translateX(2px);
+}
+.method-btn.disabled { opacity: 0.48; cursor: not-allowed; }
+.m-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--emerald-dark);
+  flex-shrink: 0;
+}
+.m-txt { flex: 1; }
+.m-txt b { display: flex; align-items: center; gap: 8px; font-size: 14.5px; }
+.m-txt span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.upi-mini-tags { display: flex; gap: 5px; margin-top: 5px; }
+.upi-mini-tags em {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+.qr-grid { display: grid; grid-template-columns: 178px 1fr; gap: 18px; align-items: center; }
+.qr-frame {
+  position: relative;
+  width: 178px;
+  height: 178px;
+  padding: 10px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1.5px solid var(--line-strong);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  overflow: hidden;
+}
+.qr-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: filter 0.45s ease, transform 0.45s ease;
+}
+.qr-frame.blurred img { filter: blur(10px); transform: scale(0.95); }
+.qr-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.55);
+  transition: opacity 0.32s ease;
+}
+.qr-frame:not(.blurred) .qr-overlay { opacity: 0; pointer-events: none; }
+.qr-reveal-pill {
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--ink);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(18, 21, 20, 0.22);
+  animation: gentleBob 2s ease-in-out infinite;
+}
+@keyframes gentleBob { 50% { transform: translateY(-3px); } }
+.scan-beam {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 12px;
+  height: 2.5px;
+  background: var(--emerald);
+  border-radius: 3px;
+  box-shadow: 0 0 10px rgba(12, 140, 82, 0.65);
+  opacity: 0;
+}
+.qr-frame.live .scan-beam { opacity: 1; animation: beamMove 2.3s ease-in-out infinite; }
+@keyframes beamMove { 50% { top: calc(100% - 14px); } }
+
+.qr-steps h4 { font-size: 14px; margin-bottom: 6px; }
+.qr-steps ol { padding-left: 17px; font-size: 12.5px; color: var(--ink-2); display: grid; gap: 4px; }
+.exact-warn {
+  margin-top: 9px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: var(--amber-soft);
+  border: 1px solid #f5d8b4;
+  color: #8a4804;
+  font-size: 11.8px;
+  line-height: 1.4;
+}
+
+.upi-apps { display: none; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 13px; }
+.upi-apps.mobile-show { display: grid; }
+.upi-app {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 6px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+.upi-app:hover { border-color: var(--emerald); transform: translateY(-1px); }
+.upi-app i {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  font-style: normal;
+  font-weight: 800;
+  font-size: 10.5px;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  background: var(--ink);
+  flex-shrink: 0;
+}
+.upi-app i.em { background: var(--emerald); }
+.upi-app i.gd { background: var(--gold); }
+.upi-app i.dk { background: #2c3531; }
+
+.upi-copy-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  font-size: 12.5px;
+}
+.utr-verify-box {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+}
+.utr-verify-form {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.utr-verify-form input {
+  flex: 1;
+  min-height: 34px;
+  height: 34px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  font-family: var(--mono);
+  border-radius: 8px;
+}
+.utr-verify-form .btn {
+  min-height: 34px;
+  height: 34px;
+  padding: 0 13px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+.utr-msg {
+  font-size: 11.5px;
+  margin-top: 5px;
+  color: var(--ink-2);
+  display: none;
+}
+.utr-msg.show { display: block; }
+.sim-box {
+  display: none;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--emerald-soft);
+  border: 1px solid var(--emerald-border);
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sim-box.show { display: flex; }
+.sim-box span { font-size: 12px; font-weight: 700; color: var(--emerald-dark); }
+
+.wait-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 10px;
+  font-size: 12.2px;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.main-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.8px;
+  color: var(--muted);
+}
+.cancel-link {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.cancel-link:hover { color: var(--red); }
+
+.proc-main {
+  padding: 30px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: #ffffff;
+}
+.coin-arena {
+  position: relative;
+  width: 158px;
+  height: 158px;
+  margin: 0 auto 22px;
+  perspective: 800px;
+}
+.c-ring { position: absolute; inset: 0; border-radius: 50%; border: 2.5px solid transparent; }
+.c-ring.r1 { border-top-color: var(--emerald); border-right-color: var(--emerald-border); animation: spinFull 1.45s linear infinite; }
+.c-ring.r2 { inset: 15px; border-bottom-color: var(--gold); border-left-color: #f3dfa6; animation: spinFull 2s linear infinite reverse; }
+.c-ring.r3 { inset: -11px; border: 1.5px dashed var(--line-strong); animation: spinFull 12s linear infinite; }
+.c-ring i { position: absolute; width: 8px; height: 8px; border-radius: 50%; left: calc(50% - 4px); top: -5px; }
+.c-ring.r1 i { background: var(--emerald); }
+.c-ring.r2 i { background: var(--gold); top: auto; bottom: -5px; }
+@keyframes spinFull { to { transform: rotate(360deg); } }
+
+.coin-3d {
+  position: absolute;
+  inset: 39px;
+  transform-style: preserve-3d;
+  animation: coinOrbit 1.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+.coin-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  backface-visibility: hidden;
+  background: #f5c242;
+  border: 5px solid #d4920a;
+  box-shadow: inset 0 0 0 3px #fde79c, 0 10px 22px rgba(212, 146, 10, 0.25);
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  font-weight: 800;
+  color: #6e4800;
+}
+.coin-face.back { transform: rotateY(180deg); background: #0c8c52; border-color: #087040; box-shadow: inset 0 0 0 3px #6ad39e; color: #ffffff; font-size: 28px; }
+@keyframes coinOrbit {
+  0% { transform: rotateY(0deg) translateY(0); }
+  50% { transform: rotateY(180deg) translateY(-9px); }
+  100% { transform: rotateY(360deg) translateY(0); }
+}
+.spark-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  left: 50%;
+  top: 50%;
+  opacity: 0;
+  animation: sparkBurst 1.6s ease-out infinite;
+}
+@keyframes sparkBurst {
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--ang)) translateY(0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--ang)) translateY(-82px) scale(0.3); }
+}
+.proc-steps { text-align: left; display: grid; gap: 10px; margin-top: 20px; width: 100%; max-width: 370px; }
+.p-step { display: flex; align-items: center; gap: 11px; font-size: 13.5px; color: var(--muted); font-weight: 500; }
+.p-step .ic {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.p-step.active { color: var(--ink); }
+.p-step.active .ic { border-color: var(--emerald); border-top-color: transparent; animation: spinFull 0.75s linear infinite; }
+.p-step.done { color: var(--ink); }
+.p-step.done .ic { background: var(--emerald); border-color: var(--emerald); color: #ffffff; animation: none; }
+.proc-track { height: 6px; width: 100%; max-width: 370px; border-radius: 99px; background: var(--surface-2); margin-top: 20px; overflow: hidden; }
+.proc-track i { display: block; height: 100%; width: 0; background: var(--emerald); border-radius: 99px; transition: width 0.45s ease; }
+
+.rc-side {
+  background: var(--emerald);
+  color: #ffffff;
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 1px solid #097543;
+}
+.rc-brand-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rc-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: -0.3px;
+}
+.rc-brand-pill svg { width: 28px; height: 28px; }
+.rc-voucher-tag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #097543;
+  color: #e6f9ef;
+}
+
+.rc-hero-box {
+  margin: 18px 0;
+  text-align: left;
+}
+.rc-check { width: 58px; height: 58px; margin-bottom: 14px; position: relative; }
+.rc-check .pulse-ring {
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.42);
+  animation: ringOut 1.8s ease-out infinite;
+}
+@keyframes ringOut { from { transform: scale(0.85); opacity: 1; } to { transform: scale(1.38); opacity: 0; } }
+.rc-check svg { width: 58px; height: 58px; position: relative; }
+.rc-check .circle-bg { fill: #ffffff; transform-origin: center; animation: popScale 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.rc-check .tick-path {
+  fill: none;
+  stroke: var(--emerald);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: drawTick 0.48s 0.25s ease forwards;
+}
+@keyframes popScale { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes drawTick { to { stroke-dashoffset: 0; } }
+
+.rc-hero-box small {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  opacity: 0.88;
+}
+.rc-amt {
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -1.3px;
+  line-height: 1.1;
+  margin: 4px 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+.rc-time { font-size: 12.5px; opacity: 0.92; font-weight: 500; }
+
+.rc-seal-card {
+  background: #097543;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  padding: 13px 14px;
+}
+.rc-seal-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.rc-seal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #7ef2b8;
+}
+.rc-seal-card p { font-size: 11.5px; line-height: 1.45; color: #d8f5e5; }
+.rc-seal-hash {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.2);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: #b7ebd0;
+  word-break: break-all;
+}
+
+.rc-side-foot {
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 11px;
+  color: #dcf7e8;
+  line-height: 1.5;
+}
+
+.rc-main {
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  background: #ffffff;
+  overflow-y: auto;
+}
+.rc-top-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.rc-top-bar small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rc-top-bar h3 { font-size: 18px; letter-spacing: -0.35px; margin-top: 2px; color: var(--ink); }
+
+.rc-ref-strip {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 13px;
+  background: var(--emerald-soft);
+  border: 1px solid var(--emerald-border);
+}
+.rc-ref-item small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--emerald-dark);
+}
+.rc-ref-val {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 2px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.mini-copy {
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--emerald-border);
+  background: #ffffff;
+  color: var(--emerald-dark);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.mini-copy:hover { background: var(--emerald); color: #ffffff; border-color: var(--emerald); }
+
+.rc-biz-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  overflow: hidden;
+  background: #ffffff;
+}
+.rc-cell {
+  padding: 10px 13px;
+  border-bottom: 1px solid #eff2ef;
+  border-right: 1px solid #eff2ef;
+}
+.rc-cell:nth-child(2n) { border-right: 0; }
+.rc-cell:nth-last-child(-n+2) { border-bottom: 0; }
+.rc-cell span {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.rc-cell b {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rc-email-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.rc-email-inline .lbl { font-size: 12px; font-weight: 600; color: var(--ink-2); flex-shrink: 0; }
+.rc-email-form { display: flex; gap: 7px; flex: 1; max-width: 310px; }
+.rc-email-form .input { min-height: 34px; height: 34px; padding: 6px 10px; font-size: 12.5px; border-radius: 8px; }
+.rc-email-form .btn { min-height: 34px; height: 34px; padding: 0 12px; font-size: 12px; border-radius: 8px; }
+
+.rc-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+.rc-toolbar .btn { min-height: 40px; padding: 8px 15px; font-size: 13px; border-radius: 10px; }
+.rc-toolbar .grow-btn { flex: 1; }
+
+.end-main {
+  padding: 36px 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: #ffffff;
+}
+.end-ic {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  margin-bottom: 16px;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  background: var(--red-soft);
+  color: var(--red);
+  font-weight: 800;
+}
+.end-main h2 { font-size: 22px; margin-bottom: 8px; }
+.end-main p { color: var(--muted); font-size: 14px; max-width: 390px; margin-bottom: 22px; line-height: 1.6; }
+
+canvas.confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+
+@media (max-width: 760px) {
+  body.embed-mode { height: auto; min-height: 100vh; overflow-y: auto; }
+  body.embed-mode .page, body.embed-mode .stage.on, body.embed-mode .shell { height: auto; min-height: 100vh; }
+  .page { padding: 12px 10px 24px; }
+  .shell { grid-template-columns: 1fr; min-height: 0; }
+  .side { padding: 18px; }
+  .amt-panel { margin: 14px 0 10px; padding: 13px; }
+  .amt-big { font-size: 28px; }
+  .side-foot { display: none; }
+  .main, .rc-main { padding: 20px 16px; }
+  .qr-grid { grid-template-columns: 1fr; justify-items: center; }
+  .rc-ref-strip, .rc-biz-grid { grid-template-columns: 1fr; }
+  .rc-cell { border-right: 0 !important; border-bottom: 1px solid #eff2ef !important; }
+  .rc-cell:last-child { border-bottom: 0 !important; }
+  .rc-email-inline { flex-direction: column; align-items: stretch; }
+  .rc-email-form { max-width: 100%; }
+}
+
+@media print {
+  body, body.embed-mode { background: #ffffff; height: auto; overflow: visible; }
+  .topnav, .footer, .rc-toolbar, .rc-email-inline, .mini-copy, canvas.confetti-layer { display: none !important; }
+  .stage:not(#st-receipt) { display: none !important; }
+  #st-receipt .shell { box-shadow: none; border: 1.5px solid #cfd6d1; min-height: 0; height: auto; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <div class="wrap topnav-inner">
+    <a href="/" class="brand-link" id="ck-brand"></a>
+    <span class="secure-pill">✓ 256-bit Verified Checkout</span>
+  </div>
+</nav>
+
+<div class="page">
+  <section class="stage" id="st-checkout">
+    <div class="shell">
+      <aside class="side">
+        <div class="m-row">
+          <div class="m-avatar" id="m-avatar">S</div>
+          <div>
+            <div class="m-name" id="m-name">Loading...</div>
+            <div class="m-sub"><i></i><span id="m-domain-lbl">Verified Merchant</span></div>
+          </div>
+        </div>
+
+        <div class="amt-panel">
+          <small>Total Payable</small>
+          <div class="amt-big" id="amt-side">₹0.00</div>
+          <div class="amt-note" id="note-side"></div>
+        </div>
+
+        <div class="meta-box">
+          <div><span>Order Ref</span><b id="oid-side">—</b></div>
+          <div><span>Environment</span><b id="mode-side">LIVE</b></div>
+          <div><span>Rail</span><b>UPI Instant</b></div>
+        </div>
+
+        <div class="timer-box">
+          <svg viewBox="0 0 44 44">
+            <circle class="bg" cx="22" cy="22" r="18"></circle>
+            <circle class="fg" id="t-ring" cx="22" cy="22" r="18"></circle>
+          </svg>
+          <div>
+            <span>Session valid for</span>
+            <b id="t-text">10:00</b>
+          </div>
+        </div>
+
+        <div class="side-foot">
+          <span>Secured by <b>SecureSankalp</b></span>
+          <span>#TEAMENTHEM</span>
+        </div>
+      </aside>
+
+      <div class="main">
+        <div class="view on" id="v-contact">
+          <div class="v-head pad-close">
+            <div class="v-head-left"><h2>Customer Details</h2></div>
+            <span class="badge badge-PAID" id="mode-pill">LIVE</span>
+          </div>
+          <p class="v-sub">Optional — enter your email to automatically receive an official business fee receipt.</p>
+
+          <div class="field">
+            <label>Mobile Number <span>(optional)</span></label>
+            <div class="input-group">
+              <span class="prefix">+91</span>
+              <input id="in-phone" class="input" type="tel" inputmode="numeric" maxlength="10" placeholder="98765 43210">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Email Address <span>(optional · for instant fee receipt)</span></label>
+            <input id="in-email" class="input" type="email" placeholder="you@example.com">
+          </div>
+
+          <p class="err-text" id="c-err"></p>
+          <button type="button" class="btn btn-emerald btn-block btn-lg" id="btn-continue">Proceed to Payment Options &rarr;</button>
+
+          <div class="main-foot">
+            <span>Zero extra gateway fee</span>
+            <button type="button" class="cancel-link" data-cancel>Cancel</button>
+          </div>
+        </div>
+
+        <div class="view" id="v-methods">
+          <div class="v-head pad-close">
+            <div class="v-head-left"><h2>Select Payment Method</h2></div>
+          </div>
+          <p class="v-sub">Fast, direct bank-to-bank verification</p>
+
+          <div class="contact-chip">
+            <span id="who-txt">Guest Checkout</span>
+            <button type="button" id="btn-edit-contact">Edit</button>
+          </div>
+
+          <div class="sec-lbl">Recommended</div>
+          <button type="button" class="method-btn" id="btn-choose-upi">
+            <span class="m-icon">₹</span>
+            <span class="m-txt">
+              <b>UPI QR &amp; Apps <span class="badge badge-PAID" style="font-size:10px;padding:2px 8px">Instant</span></b>
+              <span>Scan QR or tap GPay, PhonePe, Paytm, BHIM on Android</span>
+              <span class="upi-mini-tags"><em>GPay</em><em>PhonePe</em><em>Paytm</em><em>BHIM</em></span>
+            </span>
+            <span style="font-size:18px;color:var(--muted)">&rsaquo;</span>
+          </button>
+
+          <div class="sec-lbl" style="margin-top:10px">Other Channels</div>
+          <div class="method-btn disabled">
+            <span class="m-icon" style="color:var(--muted)">▤</span>
+            <span class="m-txt"><b>Debit / Credit Cards</b><span>RuPay, Visa, Mastercard — disabled by merchant</span></span>
+          </div>
+          <div class="method-btn disabled">
+            <span class="m-icon" style="color:var(--muted)">🏛</span>
+            <span class="m-txt"><b>Netbanking</b><span>All Indian retail banks — disabled by merchant</span></span>
+          </div>
+
+          <div class="main-foot">
+            <span>End-to-end encrypted</span>
+            <button type="button" class="cancel-link" data-cancel>Cancel payment</button>
+          </div>
+        </div>
+
+        <div class="view" id="v-upi">
+          <div class="v-head pad-close">
+            <div class="v-head-left">
+              <button type="button" class="back-btn" id="btn-back-methods">&larr;</button>
+              <h2>Pay via UPI</h2>
+            </div>
+          </div>
+          <p class="v-sub">Click the blurred QR code below to reveal &amp; scan</p>
+
+          <div class="qr-grid">
+            <div class="qr-frame blurred" id="qr-frame" title="Click to unblur QR code">
+              <img id="qr-img" alt="UPI QR">
+              <div class="scan-beam"></div>
+              <div class="qr-overlay">
+                <button type="button" class="qr-reveal-pill" id="btn-reveal">Tap to Reveal QR</button>
+              </div>
+            </div>
+
+            <div class="qr-steps">
+              <h4>3-Step Instant Verification</h4>
+              <ol>
+                <li>Tap QR to unblur &amp; scan from any UPI app</li>
+                <li>Confirm exact payable amount <b id="amt-exact">₹0.00</b></li>
+                <li>Keep this window open — auto-detects in seconds</li>
+              </ol>
+              <div class="exact-warn">
+                Pay the <strong>exact amount including paise</strong> (<span id="amt-exact-2"></span>) for instant UTR matching.
+              </div>
+            </div>
+          </div>
+
+          <div class="upi-apps" id="upi-apps-row">
+            <a class="upi-app" data-app="gpay" href="#"><i class="em">G</i>GPay</a>
+            <a class="upi-app" data-app="phonepe" href="#"><i class="dk">Pe</i>PhonePe</a>
+            <a class="upi-app" data-app="paytm" href="#"><i class="gd">Py</i>Paytm</a>
+            <a class="upi-app" data-app="upi" href="#"><i>UPI</i>Any App</a>
+          </div>
+
+          <div class="upi-copy-bar">
+            <span>Scan from gallery in any UPI app</span>
+            <button type="button" class="btn btn-soft btn-sm" id="btn-download-qr" style="min-height:32px;padding:5px 13px">&#8681; Download QR Code</button>
+          </div>
+
+          <div class="utr-verify-box">
+            <form class="utr-verify-form" id="form-utr-verify">
+              <input type="text" id="in-utr" class="input" maxlength="20" placeholder="Already paid? Enter 12-digit UTR / RRN">
+              <button type="submit" class="btn btn-dark btn-sm" id="btn-utr-verify">Verify UTR</button>
+            </form>
+            <div class="utr-msg" id="utr-msg"></div>
+          </div>
+
+          <div class="sim-box" id="sim-box">
+            <span>Sandbox Test — Trigger bank confirmation:</span>
+            <button type="button" class="btn btn-emerald btn-sm" id="btn-simulate" style="min-height:32px;padding:5px 12px">Simulate Payment</button>
+          </div>
+
+          <div class="wait-bar">
+            <span class="live-dot"></span>
+            <span>Listening for bank confirmation... updates automatically</span>
+          </div>
+
+          <div class="main-foot">
+            <span>Do not refresh while paying</span>
+            <button type="button" class="cancel-link" data-cancel>Cancel payment</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" id="st-processing">
+    <div class="shell">
+      <aside class="side">
+        <div class="m-row">
+          <div class="m-avatar" id="p-avatar">S</div>
+          <div>
+            <div class="m-name" id="p-name">Verifying...</div>
+            <div class="m-sub"><i></i><span>Reconciliation Engine</span></div>
+          </div>
+        </div>
+        <div class="amt-panel">
+          <small>Detected Transfer</small>
+          <div class="amt-big" id="p-amt">₹0.00</div>
+          <div class="amt-note">Matching bank UTR &amp; voucher</div>
+        </div>
+        <div class="meta-box">
+          <div><span>Order Ref</span><b id="p-oid">—</b></div>
+          <div><span>Status</span><b style="color:#7ef2b8">VERIFYING</b></div>
+        </div>
+        <div class="side-foot">
+          <span>Secured by <b>SecureSankalp</b></span>
+          <span>#TEAMENTHEM</span>
+        </div>
+      </aside>
+
+      <div class="proc-main">
+        <div class="coin-arena">
+          <div class="c-ring r3"></div>
+          <div class="c-ring r1"><i></i></div>
+          <div class="c-ring r2"><i></i></div>
+          <div id="spark-holder"></div>
+          <div class="coin-3d">
+            <div class="coin-face">₹</div>
+            <div class="coin-face back">✓</div>
+          </div>
+        </div>
+
+        <h2 style="font-size:21px;letter-spacing:-0.4px">Processing your payment...</h2>
+        <p style="color:var(--muted);font-size:13.5px;margin-top:4px">Bank alert received — sealing your official business voucher</p>
+
+        <div class="proc-steps">
+          <div class="p-step" id="ps1"><span class="ic"></span>Bank credit alert detected</div>
+          <div class="p-step" id="ps2"><span class="ic"></span>Verifying UTR &amp; exact order amount</div>
+          <div class="p-step" id="ps3"><span class="ic"></span>Generating official voucher &amp; updating website</div>
+        </div>
+
+        <div class="proc-track"><i id="proc-bar"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" id="st-receipt">
+    <div class="shell">
+      <aside class="rc-side">
+        <div>
+          <div class="rc-brand-top">
+            <span class="rc-brand-pill" id="rc-side-logo"></span>
+            <span class="rc-voucher-tag">VOUCHER</span>
+          </div>
+
+          <div class="rc-hero-box">
+            <div class="rc-check">
+              <span class="pulse-ring"></span>
+              <svg viewBox="0 0 84 84">
+                <circle class="circle-bg" cx="42" cy="42" r="39"></circle>
+                <path class="tick-path" d="M26 43 L37 54 L58 31"></path>
+              </svg>
+            </div>
+            <small>Payment Confirmed</small>
+            <div class="rc-amt" id="r-amt">₹0.00</div>
+            <div class="rc-time" id="r-date">—</div>
+          </div>
+
+          <div class="rc-seal-card">
+            <div class="rc-seal-row"><span class="rc-seal-dot"></span>Verified Settlement</div>
+            <p>Authenticated via SecureSankalp automated bank-alert reconciliation.</p>
+            <div class="rc-seal-hash" id="r-sig-preview">VERIFIED · HMAC-SHA256</div>
+          </div>
+        </div>
+
+        <div class="rc-side-foot">
+          <div><strong>SecureSankalp</strong> Business Receipt</div>
+          <div>Powered By <strong>#TEAMENTHEM</strong> · Nitish Sharma</div>
+        </div>
+      </aside>
+
+      <div class="rc-main">
+        <div>
+          <div class="rc-top-bar pad-close">
+            <div>
+              <small>Official Payment &amp; Fee Receipt</small>
+              <h3 id="r-merchant-heading">Merchant Business</h3>
+            </div>
+            <span class="badge badge-PAID">VERIFIED &amp; PAID</span>
+          </div>
+
+          <div class="rc-ref-strip" style="margin-top:12px">
+            <div class="rc-ref-item">
+              <small>Bank UTR / RRN Number</small>
+              <div class="rc-ref-val">
+                <span id="r-utr-val">—</span>
+                <button type="button" class="mini-copy" id="btn-copy-utr">Copy</button>
+              </div>
+            </div>
+            <div class="rc-ref-item">
+              <small>Order Reference</small>
+              <div class="rc-ref-val">
+                <span id="r-oid-val">—</span>
+                <button type="button" class="mini-copy" id="btn-copy-oid">Copy</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="rc-biz-grid" id="r-biz-grid" style="margin-top:12px"></div>
+        </div>
+
+        <div>
+          <div class="rc-email-inline">
+            <span class="lbl" id="rc-email-lbl">Email Official Receipt:</span>
+            <form class="rc-email-form" id="rc-email-form">
+              <input type="email" class="input" id="rc-email-in" placeholder="enter@yourmail.com" required>
+              <button type="submit" class="btn btn-soft btn-sm" id="rc-email-btn">Send</button>
+            </form>
+          </div>
+
+          <div class="rc-toolbar" style="margin-top:10px">
+            <button type="button" class="btn btn-emerald grow-btn" id="btn-save-photo">&#8681; Save Full Receipt Photo</button>
+            <button type="button" class="btn btn-outline" id="btn-print">Print / PDF</button>
+            <button type="button" class="btn btn-outline" id="btn-share">Share</button>
+            <button type="button" class="btn btn-dark" id="btn-close-popup" style="display:none">Done &rarr;</button>
+            <a class="btn btn-dark" id="btn-return-cb" href="/" style="display:none">Return to Site &rarr;</a>
+            <a class="btn btn-dark" id="btn-home-link" href="/">Done</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" id="st-ended">
+    <div class="shell">
+      <aside class="side">
+        <div class="m-row">
+          <div class="m-avatar" id="e-avatar">S</div>
+          <div>
+            <div class="m-name" id="e-mname">SecureSankalp</div>
+            <div class="m-sub"><i></i><span>Session Closed</span></div>
+          </div>
+        </div>
+        <div class="amt-panel">
+          <small>Order Reference</small>
+          <div class="amt-big" style="font-size:20px;font-family:var(--mono)" id="e-oid">—</div>
+          <div class="amt-note">No amount captured</div>
+        </div>
+        <div class="side-foot">
+          <span>Secured by <b>SecureSankalp</b></span>
+          <span>#TEAMENTHEM</span>
+        </div>
+      </aside>
+
+      <div class="end-main pad-close">
+        <div class="end-ic" id="e-ic">!</div>
+        <h2 id="e-title">Session Expired</h2>
+        <p id="e-text">This payment window has closed. Please initiate a fresh order from the merchant website.</p>
+        <button type="button" class="btn btn-dark" id="btn-end-close" style="display:none;min-width:200px">Close Window</button>
+        <a href="/" class="btn btn-dark" id="btn-end-home" style="min-width:200px">Back to Home</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer class="footer" id="site-footer"></footer>
+
+<script src="/assets/ui.js"></script>
+<script src="/assets/footer.js"></script>
+<script>
+document.getElementById("ck-brand").innerHTML = SS.brandHTML();
+document.getElementById("rc-side-logo").innerHTML = SS.logoSVG + '<span>SecureSankalp</span>';
+
+var params = new URLSearchParams(window.location.search);
+var isEmbed = params.get("embed") === "1";
+var parentOrigin = params.get("parent_origin") || "";
+if (isEmbed) {
+  document.body.classList.add("embed-mode");
+}
+
+var ref = decodeURIComponent(window.location.pathname.split("/").filter(Boolean).pop());
+var $ = function (id) { return document.getElementById(id); };
+var order = null;
+var upiUri = "";
+var pollT = null;
+var timerT = null;
+var finished = false;
+var sawPending = false;
+var notifiedParent = false;
+
+function setStage(id) {
+  document.querySelectorAll(".stage").forEach(function (s) { s.classList.toggle("on", s.id === id); });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function setView(id) {
+  document.querySelectorAll(".view").forEach(function (v) { v.classList.toggle("on", v.id === id); });
+}
+function parseUtc(s) {
+  return s ? new Date(/Z|[+-]\d\d:\d\d$/.test(s) ? s : s + "Z") : null;
+}
+
+async function apiCall(url, opts) {
+  var r = await fetch(url, opts);
+  var j = await r.json().catch(function () { return {}; });
+  if (!r.ok) {
+    var err = new Error(typeof j.detail === "string" ? j.detail : "Request failed");
+    err.status = r.status;
+    throw err;
+  }
+  return j;
+}
+
+function orderQueryUrl() {
+  var u = "/public/order/" + encodeURIComponent(ref);
+  if (parentOrigin) u += "?parent_origin=" + encodeURIComponent(parentOrigin);
+  return u;
+}
+
+function notifyParentSuccess(o) {
+  if (!isEmbed || notifiedParent || !window.parent || window.parent === window) return;
+  notifiedParent = true;
+  window.parent.postMessage({
+    type: "securesankalp:payment.success",
+    payload: {
+      order_ref: o.order_ref,
+      mode: o.mode,
+      amount: o.amount,
+      base_amount: o.base_amount,
+      currency: "INR",
+      status: "PAID",
+      utr: o.utr,
+      payer: o.payer,
+      signature: o.signature || "",
+      paid_at: o.paid_at
+    }
+  }, "*");
+}
+
+function closeEmbedModal() {
+  if (isEmbed && window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "securesankalp:close" }, "*");
+  }
+}
+
+function fillCheckout(o) {
+  var name = o.website || o.payee_name || "SecureSankalp";
+  var ch = name.trim().charAt(0).toUpperCase();
+  $("m-name").textContent = name;
+  $("m-avatar").textContent = ch;
+  $("p-name").textContent = name;
+  $("p-avatar").textContent = ch;
+  $("e-mname").textContent = name;
+  $("e-avatar").textContent = ch;
+  $("e-oid").textContent = o.order_ref;
+  $("m-domain-lbl").textContent = o.source_domain && o.source_domain !== "—" ? o.source_domain : "Verified Merchant";
+  $("amt-side").textContent = SS.inr(o.amount);
+  $("p-amt").textContent = SS.inr(o.amount);
+  $("p-oid").textContent = o.order_ref;
+  $("amt-exact").textContent = SS.inr(o.amount);
+  $("amt-exact-2").textContent = SS.inr(o.amount);
+  $("note-side").textContent = o.note || "";
+  $("oid-side").textContent = o.order_ref;
+  $("upi-apps-row").classList.toggle("mobile-show", SS.isMobileDevice());
+
+  var isTest = o.mode === "test";
+  $("mode-side").textContent = isTest ? "TEST" : "LIVE";
+  $("mode-pill").textContent = isTest ? "TEST MODE" : "LIVE";
+  $("mode-pill").className = "badge " + (isTest ? "badge-test" : "badge-PAID");
+  $("sim-box").classList.toggle("show", isTest);
+
+  var preEmail = o.customer_email || params.get("email") || "";
+  var prePhone = o.customer_phone || params.get("phone") || "";
+  if (prePhone) $("in-phone").value = prePhone.replace(/\D/g, "").slice(-10);
+  if (preEmail) $("in-email").value = preEmail;
+}
+
+function startCountdown(o) {
+  var exp = parseUtc(o.expires_at);
+  var created = parseUtc(o.created_at) || new Date(exp.getTime() - 600000);
+  var total = Math.max(1000, exp - created);
+  function tick() {
+    var left = Math.max(0, exp - Date.now());
+    var m = Math.floor(left / 60000);
+    var s = Math.floor((left % 60000) / 1000);
+    $("t-text").textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    $("t-ring").style.strokeDashoffset = String(113 * (1 - left / total));
+    if (left <= 0) {
+      clearInterval(timerT);
+      pollStatus();
+    }
+  }
+  tick();
+  timerT = setInterval(tick, 1000);
+}
+
+function showEnded(kind, customMsg) {
+  finished = true;
+  clearTimeout(pollT);
+  clearInterval(timerT);
+  $("e-oid").textContent = ref || "—";
+  var info = {
+    EXPIRED: ["⏰", "Payment Window Expired", "10 minutes elapsed without detecting a matching bank transfer. Please initiate a new order."],
+    CANCELLED: ["✕", "Payment Cancelled", "You cancelled this checkout session. No funds were captured."],
+    DOMAIN: ["⊘", "Unauthorized Website Domain", customMsg || "This website domain is not authorized to use this merchant's SecureSankalp API key."],
+    NOTFOUND: ["?", "Order Not Found", "This order reference does not exist or has been removed."]
+  }[kind] || ["!", "Checkout Closed", customMsg || "Unable to load order"];
+  $("e-ic").textContent = info[0];
+  $("e-title").textContent = info[1];
+  $("e-text").textContent = info[2];
+  if (isEmbed) {
+    $("btn-end-close").style.display = "inline-flex";
+    $("btn-end-home").style.display = "none";
+  }
+  setStage("st-ended");
+}
+
+function runProcessingAnimation(o) {
+  finished = true;
+  clearTimeout(pollT);
+  clearInterval(timerT);
+  notifyParentSuccess(o);
+
+  $("p-amt").textContent = SS.inr(o.amount);
+  $("p-oid").textContent = o.order_ref;
+
+  var holder = $("spark-holder");
+  holder.innerHTML = "";
+  for (var i = 0; i < 12; i++) {
+    var sp = document.createElement("i");
+    sp.className = "spark-dot";
+    sp.style.setProperty("--ang", (i * 30) + "deg");
+    sp.style.animationDelay = ((i % 4) * 0.38) + "s";
+    holder.appendChild(sp);
+  }
+  setStage("st-processing");
+
+  var ids = ["ps1", "ps2", "ps3"];
+  ids.forEach(function (id, idx) {
+    setTimeout(function () {
+      $(id).classList.add("active");
+      $("proc-bar").style.width = (idx * 33 + 18) + "%";
+    }, idx * 900 + 100);
+    setTimeout(function () {
+      $(id).classList.remove("active");
+      $(id).classList.add("done");
+      $(id).querySelector(".ic").textContent = "✓";
+      $("proc-bar").style.width = Math.min(100, (idx + 1) * 34) + "%";
+    }, idx * 900 + 860);
+  });
+
+  setTimeout(function () { renderReceipt(o, true); }, 3000);
+}
+
+function renderReceipt(o, celebrate) {
+  finished = true;
+  clearTimeout(pollT);
+  clearInterval(timerT);
+  notifyParentSuccess(o);
+
+  var merchant = o.website || o.payee_name || "SecureSankalp Merchant";
+  var payer = o.payer && o.payer !== "UNKNOWN" ? o.payer : "Verified UPI Payer";
+  var domain = o.source_domain && o.source_domain !== "—" ? o.source_domain : window.location.hostname;
+  var contactVal = [o.customer_email, o.customer_phone ? "+91 " + o.customer_phone : ""].filter(Boolean).join(" · ") || (o.note || "Instant UPI Settlement");
+
+  $("r-date").textContent = SS.fmtDate(o.paid_at);
+  $("r-merchant-heading").textContent = merchant;
+  $("r-utr-val").textContent = o.utr || "—";
+  $("r-oid-val").textContent = o.order_ref;
+  $("r-sig-preview").textContent = o.signature ? ("SIG · " + o.signature.slice(0, 24) + "...") : ("REF · " + o.order_ref + " · VERIFIED");
+
+  $("btn-copy-utr").onclick = function () { if (o.utr) SS.copy(o.utr, "UTR " + o.utr); };
+  $("btn-copy-oid").onclick = function () { SS.copy(o.order_ref, "Order ID"); };
+
+  var cells = [
+    ["Paid To (Beneficiary)", merchant],
+    ["Payer Name", payer],
+    ["Settled Amount", SS.inr(o.amount) + " INR"],
+    ["Payment Channel", o.mode === "test" ? "UPI · Sandbox Verified" : "UPI · Bank Verified"],
+    ["Authorized Domain", domain],
+    [o.customer_email || o.customer_phone ? "Customer Contact" : "Purpose / Note", contactVal]
+  ];
+
+  var grid = $("r-biz-grid");
+  grid.innerHTML = cells.map(function (c) {
+    return '<div class="rc-cell"><span>' + SS.esc(c[0]) + '</span><b title="' + SS.esc(c[1]) + '">' + SS.esc(c[1]) + '</b></div>';
+  }).join("");
+
+  if (o.customer_email) {
+    $("rc-email-in").value = o.customer_email;
+  }
+  if (o.receipt_email_status === "SENT" && o.receipt_emailed_to) {
+    $("rc-email-lbl").innerHTML = '<span style="color:var(--emerald-dark)">✓ Emailed to ' + SS.esc(o.receipt_emailed_to) + '</span>';
+  }
+
+  if (isEmbed) {
+    $("btn-close-popup").style.display = "inline-flex";
+    $("btn-home-link").style.display = "none";
+  } else if (o.callback_url) {
+    var cbUrl = new URL(o.callback_url, window.location.href);
+    cbUrl.searchParams.set("order_ref", o.order_ref);
+    cbUrl.searchParams.set("status", "PAID");
+    if (o.utr) cbUrl.searchParams.set("utr", o.utr);
+    if (o.signature) cbUrl.searchParams.set("signature", o.signature);
+    var retBtn = $("btn-return-cb");
+    retBtn.href = cbUrl.toString();
+    retBtn.style.display = "inline-flex";
+    $("btn-home-link").style.display = "none";
+  }
+
+  setStage("st-receipt");
+  animateAmount($("r-amt"), parseFloat(o.amount));
+  if (celebrate) launchConfetti();
+}
+
+function roundRectPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function saveFullReceiptPhoto(o) {
+  var W = 1200;
+  var H = 1480;
+  var cv = document.createElement("canvas");
+  cv.width = W;
+  cv.height = H;
+  var ctx = cv.getContext("2d");
+
+  ctx.fillStyle = "#f3f5f3";
+  ctx.fillRect(0, 0, W, H);
+
+  var cardX = 70;
+  var cardY = 60;
+  var cardW = W - 140;
+  var cardH = H - 120;
+
+  ctx.save();
+  ctx.shadowColor = "rgba(18, 21, 20, 0.10)";
+  ctx.shadowBlur = 36;
+  ctx.shadowOffsetY = 12;
+  roundRectPath(ctx, cardX, cardY, cardW, cardH, 32);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.restore();
+
+  roundRectPath(ctx, cardX, cardY, cardW, cardH, 32);
+  ctx.save();
+  ctx.clip();
+
+  ctx.fillStyle = "#121514";
+  ctx.fillRect(cardX, cardY, cardW, 118);
+
+  roundRectPath(ctx, cardX + 44, cardY + 29, 60, 60, 15);
+  ctx.fillStyle = "#0c8c52";
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 32px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("S", cardX + 74, cardY + 70);
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 30px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+  ctx.fillText("SecureSankalp", cardX + 120, cardY + 62);
+  ctx.fillStyle = "#95a39c";
+  ctx.font = "600 17px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+  ctx.fillText("OFFICIAL BUSINESS PAYMENT & FEE VOUCHER", cardX + 120, cardY + 89);
+
+  roundRectPath(ctx, cardX + cardW - 236, cardY + 37, 192, 44, 22);
+  ctx.fillStyle = "#0c8c52";
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 17px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("VERIFIED & PAID", cardX + cardW - 140, cardY + 65);
+
+  ctx.fillStyle = "#eaf7f0";
+  ctx.fillRect(cardX, cardY + 118, cardW, 226);
+  ctx.strokeStyle = "#cbe8d8";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cardX, cardY + 344);
+  ctx.lineTo(cardX + cardW, cardY + 344);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(cardX + 94, cardY + 230, 44, 0, Math.PI * 2);
+  ctx.fillStyle = "#0c8c52";
+  ctx.fill();
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 6;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(cardX + 75, cardY + 231);
+  ctx.lineTo(cardX + 89, cardY + 245);
+  ctx.lineTo(cardX + 114, cardY + 216);
+  ctx.stroke();
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#087040";
+  ctx.font = "800 18px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+  ctx.fillText("TOTAL AMOUNT SETTLED", cardX + 166, cardY + 188);
+
+  var amtStr = "Rs. " + Number(o.amount || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  try { amtStr = "₹" + Number(o.amount || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); } catch (e) {}
+  ctx.fillStyle = "#121514";
+  ctx.font = "800 66px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+  ctx.fillText(amtStr, cardX + 166, cardY + 256);
+
+  ctx.fillStyle = "#4b5550";
+  ctx.font = "600 21px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+  ctx.fillText("Confirmed on " + SS.fmtDate(o.paid_at), cardX + 166, cardY + 298);
+
+  var merchant = o.website || o.payee_name || "SecureSankalp Merchant";
+  var payer = o.payer && o.payer !== "UNKNOWN" ? o.payer : "Verified UPI Payer";
+  var domain = o.source_domain && o.source_domain !== "—" ? o.source_domain : window.location.hostname;
+
+  roundRectPath(ctx, cardX + 44, cardY + 378, cardW - 88, 118, 20);
+  ctx.fillStyle = "#f7f9f7";
+  ctx.fill();
+  ctx.strokeStyle = "#dce2dd";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = "#68706c";
+  ctx.font = "700 16px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+  ctx.fillText("BANK UTR / RRN NUMBER", cardX + 74, cardY + 418);
+  ctx.fillText("ORDER REFERENCE ID", cardX + 580, cardY + 418);
+
+  ctx.fillStyle = "#0c8c52";
+  ctx.font = "700 30px Consolas, monospace";
+  ctx.fillText(o.utr || "-", cardX + 74, cardY + 464);
+  ctx.fillStyle = "#121514";
+  ctx.fillText(o.order_ref || "-", cardX + 580, cardY + 464);
+
+  var rows = [
+    ["Paid To (Merchant / Business)", merchant],
+    ["Payer Full Name", payer],
+    ["Payment Rail & Mode", o.mode === "test" ? "UPI Instant (Sandbox Test)" : "UPI Instant (Bank Email Verified)"],
+    ["Authorized Website Domain", domain],
+    ["Verification Method", "Automated Bank Alert Match"],
+    ["Description / Fee Note", o.note || "Online Fee / Order Settlement"],
+    ["Customer Email", o.customer_email || "Not provided"],
+    ["Customer Mobile", o.customer_phone ? ("+91 " + o.customer_phone) : "Not provided"]
+  ];
+
+  var y = cardY + 544;
+  rows.forEach(function (r, idx) {
+    if (idx % 2 === 0) {
+      roundRectPath(ctx, cardX + 44, y - 34, cardW - 88, 66, 12);
+      ctx.fillStyle = "#fafbfa";
+      ctx.fill();
+    }
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#68706c";
+    ctx.font = "600 21px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+    ctx.fillText(r[0], cardX + 68, y + 7);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#121514";
+    ctx.font = "700 22px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+    var val = String(r[1] || "-");
+    if (val.length > 36) val = val.slice(0, 34) + "...";
+    ctx.fillText(val, cardX + cardW - 68, y + 7);
+    y += 72;
+  });
+
+  ctx.strokeStyle = "#dfe4e0";
+  ctx.setLineDash([8, 8]);
+  ctx.beginPath();
+  ctx.moveTo(cardX + 44, cardY + cardH - 180);
+  ctx.lineTo(cardX + cardW - 44, cardY + cardH - 180);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  var bx = cardX + 68;
+  var by = cardY + cardH - 146;
+  for (var i = 0; i < 62; i++) {
+    ctx.fillStyle = "#121514";
+    var bw = (i % 3 === 0) ? 5 : ((i % 2 === 0) ? 3 : 2);
+    ctx.fillRect(bx, by, bw, 46);
+    bx += bw + ((i % 4 === 0) ? 5 : 3);
+  }
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#68706c";
+  ctx.font = "600 15px Consolas, monospace";
+  ctx.fillText((o.signature ? "HMAC:" + o.signature.slice(0, 28) : "VERIFIED:" + o.order_ref), cardX + 68, by + 68);
+
+  roundRectPath(ctx, cardX + cardW - 330, by - 2, 262, 72, 16);
+  ctx.strokeStyle = "#0c8c52";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#0c8c52";
+  ctx.font = "800 17px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+  ctx.fillText("DIGITALLY VERIFIED", cardX + cardW - 199, by + 28);
+  ctx.fillStyle = "#363d3a";
+  ctx.font = "700 14px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+  ctx.fillText("SECURESANKALP GATEWAY", cardX + cardW - 199, by + 51);
+
+  ctx.fillStyle = "#f6f7f6";
+  ctx.fillRect(cardX, cardY + cardH - 54, cardW, 54);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#525a56";
+  ctx.font = "600 16px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+  ctx.fillText("Computer Generated Official Receipt · SecureSankalp · Powered By #TEAMENTHEM · Developed by Nitish Sharma", cardX + cardW / 2, cardY + cardH - 21);
+
+  ctx.restore();
+  roundRectPath(ctx, cardX, cardY, cardW, cardH, 32);
+  ctx.strokeStyle = "#d8deda";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  var fileName = "SecureSankalp-Receipt-" + o.order_ref + ".png";
+  var pngUrl = cv.toDataURL("image/png");
+  if (isEmbed && window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "securesankalp:download", filename: fileName, dataUrl: pngUrl }, "*");
+  } else {
+    var link = document.createElement("a");
+    link.download = fileName;
+    link.href = pngUrl;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+  SS.toast("Full high-res receipt photo saved!", "success");
+}
+
+function animateAmount(el, target) {
+  var t0 = performance.now();
+  (function frame(now) {
+    var p = Math.min((now - t0) / 900, 1);
+    el.textContent = SS.inr(target * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(frame);
+  })(t0);
+}
+
+function launchConfetti() {
+  var c = document.createElement("canvas");
+  c.className = "confetti-layer";
+  document.body.appendChild(c);
+  var ctx = c.getContext("2d");
+  c.width = window.innerWidth;
+  c.height = window.innerHeight;
+  var palette = ["#0c8c52", "#17b26a", "#d4920a", "#f5c242", "#121514", "#86d9ad"];
+  var parts = Array.from({ length: 120 }, function () {
+    return {
+      x: c.width / 2,
+      y: c.height * 0.3,
+      vx: (Math.random() - 0.5) * 15,
+      vy: Math.random() * -13 - 3,
+      w: Math.random() * 7 + 4,
+      r: Math.random() * 6,
+      vr: (Math.random() - 0.5) * 0.25,
+      col: palette[Math.floor(Math.random() * palette.length)]
+    };
+  });
+  var f = 0;
+  (function step() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    parts.forEach(function (p) {
+      p.vy += 0.34;
+      p.vx *= 0.99;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.r += p.vr;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.r);
+      ctx.fillStyle = p.col;
+      ctx.globalAlpha = Math.max(0, 1 - f / 140);
+      ctx.fillRect(-p.w / 2, -p.w / 4, p.w, p.w / 2);
+      ctx.restore();
+    });
+    if (++f < 145) requestAnimationFrame(step);
+    else if (c.parentNode) c.parentNode.removeChild(c);
+  })();
+}
+
+async function pollStatus() {
+  if (finished) return;
+  try {
+    var o = await apiCall(orderQueryUrl());
+    order = o;
+    if (o.status === "PAID") {
+      return sawPending ? runProcessingAnimation(o) : renderReceipt(o, false);
+    }
+    if (o.status === "EXPIRED" || o.status === "CANCELLED") {
+      return showEnded(o.status);
+    }
+  } catch (e) {
+    if (e.status === 403) return showEnded("DOMAIN", e.message);
+    if (e.status === 404) return showEnded("NOTFOUND");
+  }
+  pollT = setTimeout(pollStatus, 2400);
+}
+
+$("in-phone").addEventListener("input", function (e) {
+  e.target.value = e.target.value.replace(/\D/g, "").slice(0, 10);
+});
+
+$("btn-continue").onclick = async function () {
+  var phone = $("in-phone").value.trim();
+  var email = $("in-email").value.trim();
+  $("c-err").textContent = "";
+  if (phone && phone.length !== 10) {
+    $("c-err").textContent = "Enter a valid 10-digit mobile number or leave blank";
+    return;
+  }
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    $("c-err").textContent = "Enter a valid email address or leave blank";
+    return;
+  }
+  var btn = $("btn-continue");
+  btn.disabled = true;
+  btn.textContent = "Saving...";
+  try {
+    if (phone || email) {
+      await apiCall("/public/order/" + encodeURIComponent(ref) + "/customer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: phone, email: email })
+      });
+    }
+    order.customer_phone = phone;
+    order.customer_email = email;
+    $("who-txt").textContent = [phone ? "+91 " + phone : "", email].filter(Boolean).join(" · ") || "Guest Checkout";
+    setView("v-methods");
+  } catch (e) {
+    $("c-err").textContent = e.message;
+  }
+  btn.disabled = false;
+  btn.textContent = "Proceed to Payment Options →";
+};
+
+$("btn-edit-contact").onclick = function () { setView("v-contact"); };
+$("btn-back-methods").onclick = function () { setView("v-methods"); };
+
+$("btn-choose-upi").onclick = async function () {
+  setView("v-upi");
+  if (!upiUri) {
+    try {
+      var q = await apiCall("/public/order/" + encodeURIComponent(ref) + "/qr");
+      upiUri = q.upi_uri;
+      $("qr-img").src = q.qr_image;
+      var qs = upiUri.split("?")[1] || "";
+      var links = {
+        gpay: "tez://upi/pay?" + qs,
+        phonepe: "phonepe://pay?" + qs,
+        paytm: "paytmmp://pay?" + qs,
+        upi: upiUri
+      };
+      document.querySelectorAll("[data-app]").forEach(function (a) { a.href = links[a.dataset.app]; });
+    } catch (e) {
+      SS.toast("Unable to load QR code", "error");
+    }
+  }
+};
+
+function revealQr() {
+  var f = $("qr-frame");
+  if (f.classList.contains("blurred")) {
+    f.classList.remove("blurred");
+    f.classList.add("live");
+    SS.toast("QR code revealed — scan with any UPI app", "info");
+  }
+}
+$("qr-frame").onclick = revealQr;
+$("btn-reveal").onclick = function (e) { e.stopPropagation(); revealQr(); };
+
+function downloadQrCard() {
+  if (!order) return;
+  revealQr();
+  var imgEl = $("qr-img");
+  if (!imgEl || !imgEl.src) {
+    SS.toast("QR code is still loading", "warn");
+    return;
+  }
+  var qImg = new Image();
+  qImg.onload = function () {
+    var W = 760;
+    var H = 920;
+    var cv = document.createElement("canvas");
+    cv.width = W;
+    cv.height = H;
+    var ctx = cv.getContext("2d");
+
+    ctx.fillStyle = "#f4f6f4";
+    ctx.fillRect(0, 0, W, H);
+    roundRectPath(ctx, 44, 44, W - 88, H - 88, 28);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.strokeStyle = "#dce2dd";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#121514";
+    roundRectPath(ctx, 44, 44, W - 88, 108, 28);
+    ctx.fill();
+    ctx.fillRect(44, 120, W - 88, 32);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 28px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+    ctx.fillText("SecureSankalp · UPI QR", W / 2, 100);
+    ctx.fillStyle = "#8ce4b6";
+    ctx.font = "600 15px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+    ctx.fillText((order.website || "Verified Merchant").toUpperCase(), W / 2, 130);
+
+    ctx.fillStyle = "#087040";
+    ctx.font = "700 16px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+    ctx.fillText("PAY EXACT AMOUNT", W / 2, 200);
+    ctx.fillStyle = "#121514";
+    ctx.font = "800 50px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+    ctx.fillText(SS.inr(order.amount), W / 2, 255);
+
+    roundRectPath(ctx, 170, 286, 420, 420, 22);
+    ctx.strokeStyle = "#cfd6d1";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.drawImage(qImg, 195, 311, 370, 370);
+
+    ctx.fillStyle = "#363d3a";
+    ctx.font = "700 19px Consolas, monospace";
+    ctx.fillText("Order: " + order.order_ref, W / 2, 756);
+    ctx.fillStyle = "#68706c";
+    ctx.font = "600 15px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+    ctx.fillText("Open any UPI app -> Scan from Gallery -> Pay exact amount", W / 2, 796);
+    ctx.fillStyle = "#8a948e";
+    ctx.font = "600 13px 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif";
+    ctx.fillText("Powered By #TEAMENTHEM · Nitish Sharma", W / 2, 842);
+
+    var fn = "SecureSankalp-QR-" + order.order_ref + ".png";
+    var url = cv.toDataURL("image/png");
+    if (isEmbed && window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "securesankalp:download", filename: fn, dataUrl: url }, "*");
+    } else {
+      var a = document.createElement("a");
+      a.download = fn;
+      a.href = url;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+    SS.toast("QR code downloaded!", "success");
+  };
+  qImg.src = imgEl.src;
+}
+
+$("btn-download-qr").onclick = downloadQrCard;
+
+$("form-utr-verify").onsubmit = async function (e) {
+  e.preventDefault();
+  var utrVal = $("in-utr").value.replace(/[^a-zA-Z0-9]/g, "").trim();
+  var msgEl = $("utr-msg");
+  var btn = $("btn-utr-verify");
+  if (utrVal.length < 8) {
+    msgEl.textContent = "Enter a valid 12-digit UTR / RRN number from your UPI app.";
+    msgEl.style.color = "var(--red)";
+    msgEl.classList.add("show");
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = "Checking...";
+  msgEl.classList.remove("show");
+  try {
+    var r = await apiCall("/public/order/" + encodeURIComponent(ref) + "/submit-utr", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ utr: utrVal })
+    });
+    if (r.matched) {
+      await pollStatus();
+    } else {
+      msgEl.textContent = r.message || "UTR saved. Waiting for bank alert confirmation...";
+      msgEl.style.color = r.pending_bank_email ? "var(--emerald-dark)" : "var(--amber)";
+      msgEl.classList.add("show");
+    }
+  } catch (ex) {
+    msgEl.textContent = ex.message;
+    msgEl.style.color = "var(--red)";
+    msgEl.classList.add("show");
+  }
+  btn.disabled = false;
+  btn.textContent = "Verify UTR";
+};
+
+$("btn-simulate").onclick = async function () {
+  var btn = $("btn-simulate");
+  btn.disabled = true;
+  btn.textContent = "Simulating...";
+  try {
+    await apiCall("/public/order/" + encodeURIComponent(ref) + "/simulate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ payer_name: "NITISH SHARMA" })
+    });
+    await pollStatus();
+  } catch (e) {
+    SS.toast(e.message, "error");
+    btn.disabled = false;
+    btn.textContent = "Simulate Payment";
+  }
+};
+
+document.querySelectorAll("[data-cancel]").forEach(function (b) {
+  b.onclick = async function () {
+    var ok = await SS.confirm({
+      title: "Cancel this payment?",
+      message: "Your current QR session will be closed. If you have already completed UPI transfer, please wait instead of cancelling.",
+      okText: "Yes, Cancel Payment",
+      cancelText: "Continue Paying",
+      danger: true
+    });
+    if (!ok) return;
+    try {
+      await apiCall("/public/order/" + encodeURIComponent(ref) + "/cancel", { method: "POST" });
+    } catch (e) {}
+    showEnded("CANCELLED");
+  };
+});
+
+$("rc-email-form").onsubmit = async function (e) {
+  e.preventDefault();
+  var em = $("rc-email-in").value.trim();
+  var btn = $("rc-email-btn");
+  btn.disabled = true;
+  btn.textContent = "Sending...";
+  try {
+    var r = await apiCall("/public/order/" + encodeURIComponent(ref) + "/email-receipt", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: em })
+    });
+    $("rc-email-lbl").innerHTML = '<span style="color:var(--emerald-dark)">✓ Sent to ' + SS.esc(r.emailed_to) + '</span>';
+    SS.toast("Fee receipt emailed to " + r.emailed_to, "success");
+  } catch (ex) {
+    SS.toast(ex.message, "error");
+  }
+  btn.disabled = false;
+  btn.textContent = "Send";
+};
+
+$("btn-save-photo").onclick = function () {
+  if (order) saveFullReceiptPhoto(order);
+};
+$("btn-print").onclick = function () { window.print(); };
+$("btn-share").onclick = async function () {
+  var txt = "SecureSankalp Payment Receipt\nPaid To: " + (order.website || "Merchant") + "\nAmount: " + SS.inr(order.amount) + "\nUTR: " + (order.utr || "-") + "\nOrder: " + order.order_ref;
+  if (navigator.share) {
+    try { await navigator.share({ title: "Payment Receipt " + order.order_ref, text: txt, url: window.location.origin + "/checkout/" + order.order_ref }); } catch (e) {}
+  } else {
+    SS.copy(txt + "\n" + window.location.origin + "/checkout/" + order.order_ref, "Receipt summary");
+  }
+};
+$("btn-close-popup").onclick = closeEmbedModal;
+$("btn-end-close").onclick = closeEmbedModal;
+
+(async function init() {
+  try {
+    order = await apiCall(orderQueryUrl());
+  } catch (e) {
+    if (e.status === 403) return showEnded("DOMAIN", e.message);
+    return showEnded("NOTFOUND");
+  }
+  if (order.status === "PAID") return renderReceipt(order, false);
+  if (order.status !== "PENDING") return showEnded(order.status);
+  sawPending = true;
+  fillCheckout(order);
+  setStage("st-checkout");
+  startCountdown(order);
+  pollT = setTimeout(pollStatus, 2400);
+})();
+</script>
+</body>
+</html>

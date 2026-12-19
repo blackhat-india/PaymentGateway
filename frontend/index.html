@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecureSankalp — Automated UPI Payment Gateway</title>
+<script>
+if (localStorage.getItem("ss_user_token")) {
+  window.location.replace("/dashboard");
+}
+</script>
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.hero { padding: 62px 0 48px; border-bottom: 1px solid var(--line); background: #ffffff; }
+.hero-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 54px; align-items: center; }
+.eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 13px;
+  border-radius: 99px;
+  border: 1px solid var(--emerald-border);
+  background: var(--emerald-soft);
+  color: var(--emerald-dark);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+.hero h1 {
+  font-size: 54px;
+  line-height: 1.07;
+  letter-spacing: -1.9px;
+  font-weight: 800;
+  margin: 20px 0 18px;
+  color: var(--ink);
+}
+.hero h1 em {
+  font-style: normal;
+  color: var(--emerald);
+  text-decoration: underline;
+  text-decoration-color: var(--emerald-border);
+  text-underline-offset: 7px;
+  text-decoration-thickness: 3px;
+}
+.hero-lead { font-size: 17.5px; color: var(--muted); max-width: 535px; line-height: 1.65; }
+.hero-btns { display: flex; gap: 12px; flex-wrap: wrap; margin: 28px 0 30px; }
+.hero-checks { display: flex; gap: 22px; flex-wrap: wrap; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.hero-checks span { display: inline-flex; align-items: center; gap: 7px; }
+.hero-checks i {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--emerald-soft);
+  color: var(--emerald-dark);
+  display: inline-grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-box {
+  background: #ffffff;
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  padding: 26px;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+}
+.demo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.demo-top h3 { font-size: 17.5px; letter-spacing: -0.3px; }
+.demo-top p { font-size: 12.5px; color: var(--muted); }
+.amt-box { position: relative; }
+.amt-box .rupee {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--ink-2);
+}
+.amt-box input {
+  padding-left: 38px;
+  font-size: 26px;
+  font-weight: 800;
+  height: 56px;
+  letter-spacing: -0.5px;
+}
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 16px; }
+.chip {
+  padding: 6px 13px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.chip:hover, .chip.active { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald-dark); }
+.demo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.demo-result {
+  display: none;
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 13px;
+  background: var(--emerald-soft);
+  border: 1px solid var(--emerald-border);
+  font-size: 13px;
+  color: var(--ink);
+  animation: fadeUp 0.35s ease both;
+}
+.demo-result.show { display: block; }
+.demo-foot { text-align: center; font-size: 12px; color: var(--muted); margin-top: 14px; }
+
+.ad-section { padding: 38px 0 10px; }
+.ad-shell {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  overflow: hidden;
+  min-height: 176px;
+}
+.ad-slide {
+  position: absolute;
+  inset: 0;
+  padding: 32px 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(28px);
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+.ad-slide.active { opacity: 1; pointer-events: auto; transform: translateX(0); position: relative; }
+.ad-slide.tone-emerald { background: #eef8f2; }
+.ad-slide.tone-gold { background: #fbf6e9; }
+.ad-slide.tone-stone { background: #f4f5f4; }
+.ad-kicker {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--emerald-dark);
+  margin-bottom: 10px;
+}
+.ad-slide h3 { font-size: 25px; letter-spacing: -0.6px; margin-bottom: 6px; }
+.ad-slide p { color: var(--ink-2); font-size: 14.5px; max-width: 580px; }
+.ad-right { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+.ad-stat-box {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 22px;
+  text-align: center;
+  min-width: 148px;
+}
+.ad-stat-box b { display: block; font-size: 26px; font-weight: 800; color: var(--emerald); letter-spacing: -0.6px; }
+.ad-stat-box span { font-size: 12px; color: var(--muted); font-weight: 600; }
+.ad-controls { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; }
+.ad-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 99px;
+  border: 0;
+  background: #cfd5d1;
+  cursor: pointer;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+.ad-dot.on { width: 28px; background: var(--emerald); }
+
+.sec { padding: 84px 0 0; }
+.sec-head { max-width: 650px; margin-bottom: 42px; }
+.sec-head.center { margin-left: auto; margin-right: auto; text-align: center; }
+.sec-kicker {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--emerald);
+  display: block;
+  margin-bottom: 8px;
+}
+.sec-head h2 { font-size: 38px; letter-spacing: -1.1px; line-height: 1.15; margin-bottom: 10px; }
+.sec-head p { color: var(--muted); font-size: 16px; }
+
+.overview-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.ov-cell { padding: 30px 26px; border-right: 1px solid var(--line); }
+.ov-cell:last-child { border-right: 0; }
+.ov-cell b { display: block; font-size: 36px; font-weight: 800; letter-spacing: -1.1px; color: var(--ink); }
+.ov-cell span { display: block; font-size: 13.5px; color: var(--muted); margin-top: 4px; font-weight: 500; }
+
+.flow-strip {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.flow-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 22px;
+  position: relative;
+}
+.flow-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  font-family: var(--mono);
+  margin-bottom: 14px;
+}
+.flow-card h4 { font-size: 16px; margin-bottom: 6px; }
+.flow-card p { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+
+.feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.feat-item {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 26px;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+.feat-item:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
+  border-color: var(--emerald-border);
+}
+.feat-ic {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--emerald-soft);
+  color: var(--emerald-dark);
+  display: grid;
+  place-items: center;
+  margin-bottom: 16px;
+  font-weight: 800;
+  font-size: 18px;
+}
+.feat-item h4 { font-size: 17px; margin-bottom: 7px; letter-spacing: -0.2px; }
+.feat-item p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+.dev-split {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 44px;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 42px;
+}
+.dev-list { list-style: none; margin: 20px 0 26px; display: grid; gap: 11px; }
+.dev-list li { display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 500; color: var(--ink-2); }
+.dev-list li::before {
+  content: "✓";
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--emerald);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.code-card {
+  background: #141816;
+  color: #e5ebe7;
+  border-radius: 16px;
+  padding: 22px;
+  font-family: var(--mono);
+  font-size: 12.8px;
+  line-height: 1.72;
+  overflow-x: auto;
+  border: 1px solid #262e2a;
+}
+.code-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #262e2a;
+  font-size: 12px;
+  color: #93a099;
+}
+.code-card .kw { color: #7ee2a8; }
+.code-card .st { color: #f3cf7a; }
+
+@media (max-width: 940px) {
+  .hero-grid, .dev-split { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 38px; }
+  .overview-stats, .flow-strip { grid-template-columns: 1fr 1fr; }
+  .ov-cell:nth-child(2) { border-right: 0; }
+  .ov-cell:nth-child(1), .ov-cell:nth-child(2) { border-bottom: 1px solid var(--line); }
+  .feat-grid { grid-template-columns: 1fr; }
+  .ad-slide { flex-direction: column; align-items: flex-start; padding: 26px; }
+  .demo-actions { grid-template-columns: 1fr; }
+  .dev-split { padding: 26px 20px; }
+}
+@media (max-width: 560px) {
+  .overview-stats, .flow-strip { grid-template-columns: 1fr; }
+  .ov-cell { border-right: 0; border-bottom: 1px solid var(--line); }
+  .ov-cell:last-child { border-bottom: 0; }
+}
+</style>
+</head>
+<body>
+<nav class="topnav" id="site-nav"></nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div class="fade-up">
+      <span class="eyebrow-pill"><span class="live-dot"></span>Websites &amp; Telegram Bots · 0% Fee</span>
+      <h1>Accept UPI on websites &amp; bots. <em>Verified</em> in seconds.</h1>
+      <p class="hero-lead">Embed SecureSankalp on your authorized website or Telegram bot. Automatic bank-email detection, instant 12-digit UTR + Amount matching, and automated customer fee receipts — zero middleman fees.</p>
+      <div class="hero-btns">
+        <a href="/register" class="btn btn-emerald btn-lg">Create Merchant Account</a>
+        <a href="/docs" class="btn btn-outline btn-lg">API &amp; SDK Documentation</a>
+      </div>
+      <div class="hero-checks">
+        <span><i>✓</i>Instant Test Key on Signup</span>
+        <span><i>✓</i>Authorized Domain Lock</span>
+        <span><i>✓</i>Auto Customer Email Receipt</span>
+      </div>
+    </div>
+
+    <div class="demo-box fade-up" id="try" style="animation-delay:0.1s">
+      <div class="demo-top">
+        <div>
+          <h3>Try Live Sandbox Checkout</h3>
+          <p>Test centered popup or full-page receipt flow</p>
+        </div>
+        <span class="badge badge-test">Sandbox</span>
+      </div>
+
+      <div class="field">
+        <label>Amount (INR)</label>
+        <div class="amt-box">
+          <span class="rupee">₹</span>
+          <input id="demo-amount" class="input" type="number" min="1" step="0.01" value="199">
+        </div>
+        <div class="chips">
+          <button type="button" class="chip" data-amt="49">₹49</button>
+          <button type="button" class="chip active" data-amt="199">₹199</button>
+          <button type="button" class="chip" data-amt="499">₹499</button>
+          <button type="button" class="chip" data-amt="999">₹999</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Customer Email <span>(optional — receives real fee receipt!)</span></label>
+        <input id="demo-email" class="input" type="email" placeholder="customer@example.com">
+      </div>
+
+      <div class="field">
+        <label>Payment Note <span>(optional)</span></label>
+        <input id="demo-note" class="input" type="text" placeholder="Course Fee / Pro Subscription" maxlength="60">
+      </div>
+
+      <div class="demo-actions">
+        <button type="button" id="btn-popup-demo" class="btn btn-emerald">Open Popup Modal</button>
+        <button type="button" id="btn-page-demo" class="btn btn-dark">Full Checkout Page</button>
+      </div>
+      <p id="demo-err" class="err-text"></p>
+
+      <div id="demo-result" class="demo-result"></div>
+      <div class="demo-foot">Secured by SecureSankalp · Powered By #TEAMENTHEM</div>
+    </div>
+  </div>
+</header>
+
+<section class="ad-section">
+  <div class="wrap">
+    <div class="ad-shell" id="ad-shell">
+      <div class="ad-slide tone-emerald active">
+        <div>
+          <span class="ad-kicker">Zero Commission</span>
+          <h3>Keep 100% of every UPI payment directly in your bank</h3>
+          <p>Money settles straight to your linked UPI bank account while SecureSankalp reconciles UTRs, notifies your website, and emails official fee receipts automatically.</p>
+        </div>
+        <div class="ad-right">
+          <div class="ad-stat-box"><b>0.0%</b><span>Transaction Fee</span></div>
+          <a href="/register" class="btn btn-emerald">Activate Now</a>
+        </div>
+      </div>
+
+      <div class="ad-slide tone-gold">
+        <div>
+          <span class="ad-kicker">Websites + Telegram Bots</span>
+          <h3>Automatic Bank Detection OR Instant 12-Digit UTR + Amount Match</h3>
+          <p>Sell courses, SaaS plans, or Telegram VIP memberships. Generate dynamic QR codes and verify payments automatically or via customer UTR submission.</p>
+        </div>
+        <div class="ad-right">
+          <div class="ad-stat-box"><b style="color:var(--gold)">Dual</b><span>Auto + UTR Match</span></div>
+          <a href="/register" class="btn btn-dark">Get API Keys</a>
+        </div>
+      </div>
+
+      <div class="ad-slide tone-stone">
+        <div>
+          <span class="ad-kicker">Popup SDK v1</span>
+          <h3>Centered desktop popup &amp; Android UPI bottom-sheet</h3>
+          <p>Drop one script tag onto any HTML, React, PHP, or Node website. When payment is confirmed, your webpage updates automatically without a page reload.</p>
+        </div>
+        <div class="ad-right">
+          <div class="ad-stat-box"><b style="color:var(--ink)">5 Lines</b><span>JS Integration</span></div>
+          <a href="/docs" class="btn btn-outline">View SDK Docs</a>
+        </div>
+      </div>
+    </div>
+    <div class="ad-controls" id="ad-dots">
+      <button type="button" class="ad-dot on" aria-label="Slide 1"></button>
+      <button type="button" class="ad-dot" aria-label="Slide 2"></button>
+      <button type="button" class="ad-dot" aria-label="Slide 3"></button>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="overview">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="sec-kicker">Platform Overview</span>
+      <h2>Engineered for instant reconciliation</h2>
+      <p>Every order flows from your website popup to verified bank UTR and customer email receipt in seconds.</p>
+    </div>
+
+    <div class="overview-stats">
+      <div class="ov-cell"><b data-count="99.9" data-suffix="%">0%</b><span>Unique-paise match accuracy</span></div>
+      <div class="ov-cell"><b data-count="3" data-suffix="s">0s</b><span>Avg. alert confirmation speed</span></div>
+      <div class="ov-cell"><b data-count="256" data-suffix="-bit">0</b><span>HMAC &amp; Fernet encryption</span></div>
+      <div class="ov-cell"><b data-count="0" data-prefix="₹">₹0</b><span>Platform &amp; setup charges</span></div>
+    </div>
+
+    <div class="flow-strip">
+      <div class="flow-card">
+        <span class="flow-num">01</span>
+        <h4>15-Second Account Signup</h4>
+        <p>Sign up with Google or Email OTP, then enter your business name &amp; website domain inside the console.</p>
+      </div>
+      <div class="flow-card">
+        <span class="flow-num">02</span>
+        <h4>Whitelist Your Domain</h4>
+        <p>Add your website domain to your API key. Orders and automatic detection work exclusively on your authorized domains.</p>
+      </div>
+      <div class="flow-card">
+        <span class="flow-num">03</span>
+        <h4>Customer Pays in Popup</h4>
+        <p>Centered modal opens on desktop (or bottom sheet on Android) with optional email/phone and click-to-reveal UPI QR.</p>
+      </div>
+      <div class="flow-card">
+        <span class="flow-num">04</span>
+        <h4>Auto Update &amp; Email Receipt</h4>
+        <p>Bank email triggers our coin verification animation, green UTR receipt, customer fee receipt email, and live website callback.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-kicker">Complete Gateway Suite</span>
+      <h2>Everything your business needs to collect payments</h2>
+      <p>Designed from the ground up with multi-merchant accounts, domain security, and developer ergonomics.</p>
+    </div>
+
+    <div class="feat-grid">
+      <div class="feat-item">
+        <div class="feat-ic">⬚</div>
+        <h4>Centered Popup Checkout SDK</h4>
+        <p>Opens cleanly over your website on desktop and adapts into a touch-friendly sheet on Android phones with instant parent-page updates.</p>
+      </div>
+      <div class="feat-item">
+        <div class="feat-ic">◈</div>
+        <h4>Authorized Domain Enforcement</h4>
+        <p>Lock each API key to specific domains. Unauthorized websites cannot open checkout or trigger automatic payment detection.</p>
+      </div>
+      <div class="feat-item">
+        <div class="feat-ic">✉</div>
+        <h4>Automatic Fee Receipt Emails</h4>
+        <p>Whenever a customer enters their email at checkout, an official HTML payment receipt with UTR and order details is emailed immediately.</p>
+      </div>
+      <div class="feat-item">
+        <div class="feat-ic">▣</div>
+        <h4>Privacy-Blurred UPI QR</h4>
+        <p>QR code stays blurred until clicked, then unblurs smoothly with a live scanner guide and one-tap Android GPay, PhonePe, Paytm &amp; BHIM intents.</p>
+      </div>
+      <div class="feat-item">
+        <div class="feat-ic">₹</div>
+        <h4>Circulating Coin &amp; Animated Receipt</h4>
+        <p>As soon as payment is detected, an orbital ₹ coin animation confirms UTR &amp; amount before unfolding a printable green receipt.</p>
+      </div>
+      <div class="feat-item">
+        <div class="feat-ic">✓</div>
+        <h4>Telegram Bot &amp; UTR Verification</h4>
+        <p>Integrate directly into Telegram bots — auto-detect payments from bank alerts or verify customer-entered UTR + Amount in real time.</p>
+      </div>
+      <div class="feat-item">
+        <div class="feat-ic">⇄</div>
+        <h4>HMAC-SHA256 Webhooks &amp; Signatures</h4>
+        <p>Verify every payment cryptographically on your server using <code>X-SecureSankalp-Signature</code> and order-UTR HMAC signatures.</p>
+      </div>
+      <div class="feat-item">
+        <div class="feat-ic">⊞</div>
+        <h4>Website-Wise Analytics</h4>
+        <p>Track exactly which website and domain generated every order, complete with payer name, UTR, customer contact, and receipt status.</p>
+      </div>
+      <div class="feat-item">
+        <div class="feat-ic">⛓</div>
+        <h4>No-Code Payment Links</h4>
+        <p>Generate shareable checkout links directly from your Merchant Console for WhatsApp, SMS, or invoice collections.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="dev-split">
+      <div>
+        <span class="sec-kicker">Developer First</span>
+        <h2 style="font-size:34px;letter-spacing:-1px;line-height:1.15;margin-bottom:12px">Add to any website in under 2 minutes</h2>
+        <p style="color:var(--muted);font-size:15px">Include <code>checkout.js</code>, pass your API Key ID, and handle the live verified callback right inside JavaScript.</p>
+        <ul class="dev-list">
+          <li>Works with plain HTML, React, Next.js, PHP, Django &amp; Node</li>
+          <li>Instant <code>onSuccess(res)</code> callback updates your UI live</li>
+          <li>Server REST API + HMAC signature verification included</li>
+        </ul>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a href="/docs" class="btn btn-dark">Read Full Documentation</a>
+          <button type="button" class="btn btn-outline" id="btn-copy-snippet">Copy Code</button>
+        </div>
+      </div>
+
+      <div class="code-card">
+        <div class="code-top">
+          <span>index.html</span>
+          <span>SecureSankalp Popup SDK</span>
+        </div>
+<pre id="home-snippet">&lt;script src="<span class=" origin-slot">http://localhost:8000</span>/sdk/checkout.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  <span class="kw">const</span> pay = <span class="kw">new</span> SecureSankalp({
+    key: <span class="st">"ss_live_your_api_key"</span>,
+    amount: <span class="st">499</span>,
+    note: <span class="st">"Semester Fee"</span>,
+    prefill: { email: <span class="st">"student@mail.com"</span> },
+    onSuccess: <span class="kw">function</span> (res) {
+      document.getElementById(<span class="st">"status"</span>).textContent =
+        <span class="st">"Paid! UTR: "</span> + res.utr;
+    }
+  });
+  pay.open();
+&lt;/script&gt;</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer" id="site-footer"></footer>
+
+<script src="/assets/ui.js"></script>
+<script src="/assets/footer.js"></script>
+<script src="/sdk/checkout.js"></script>
+<script>
+SS.renderNav("site-nav", "home");
+document.querySelectorAll(".origin-slot").forEach(function (el) { el.textContent = window.location.origin; });
+
+document.querySelectorAll(".chip").forEach(function (c) {
+  c.onclick = function () {
+    document.querySelectorAll(".chip").forEach(function (x) { x.classList.remove("active"); });
+    c.classList.add("active");
+    document.getElementById("demo-amount").value = c.dataset.amt;
+  };
+});
+
+document.getElementById("btn-copy-snippet").onclick = function () {
+  SS.copy(document.getElementById("home-snippet").innerText, "SDK snippet");
+};
+
+document.getElementById("btn-popup-demo").onclick = function () {
+  var amt = parseFloat(document.getElementById("demo-amount").value);
+  var email = document.getElementById("demo-email").value.trim();
+  var note = document.getElementById("demo-note").value.trim() || "Sandbox Popup Demo";
+  var err = document.getElementById("demo-err");
+  err.textContent = "";
+  if (!amt || amt < 1) {
+    err.textContent = "Enter an amount of at least ₹1";
+    return;
+  }
+  var box = document.getElementById("demo-result");
+  box.classList.remove("show");
+
+  var ss = new SecureSankalp({
+    demo: true,
+    amount: amt,
+    note: note,
+    prefill: { email: email },
+    onSuccess: function (res) {
+      box.innerHTML =
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">' +
+          '<strong style="color:var(--emerald-dark)">✓ Website Updated Automatically!</strong>' +
+          '<span class="badge badge-PAID">PAID</span>' +
+        '</div>' +
+        '<div style="font-size:12.5px;color:var(--ink-2)">Order <code class="mono">' + SS.esc(res.order_ref) + '</code> · UTR <code class="mono">' + SS.esc(res.utr) + '</code> · Paid ' + SS.inr(res.amount) + ' by <b>' + SS.esc(res.payer || "Customer") + '</b></div>';
+      box.classList.add("show");
+      SS.toast("Payment verified & website updated!", "success");
+    }
+  });
+  ss.open();
+};
+
+document.getElementById("btn-page-demo").onclick = async function () {
+  var btn = document.getElementById("btn-page-demo");
+  var amt = parseFloat(document.getElementById("demo-amount").value);
+  var email = document.getElementById("demo-email").value.trim();
+  var note = document.getElementById("demo-note").value.trim() || "Sandbox Checkout";
+  var err = document.getElementById("demo-err");
+  err.textContent = "";
+  if (!amt || amt < 1) {
+    err.textContent = "Enter an amount of at least ₹1";
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = "Creating...";
+  try {
+    var r = await fetch("/api/v1/orders/demo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ amount: amt, note: note, customer_email: email })
+    });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "Unable to create order");
+    window.location.href = d.checkout_url;
+  } catch (e) {
+    err.textContent = e.message;
+    btn.disabled = false;
+    btn.textContent = "Full Checkout Page";
+  }
+};
+
+var slides = document.querySelectorAll(".ad-slide");
+var dots = document.querySelectorAll(".ad-dot");
+var adIdx = 0;
+function setSlide(i) {
+  adIdx = i;
+  slides.forEach(function (s, k) { s.classList.toggle("active", k === i); });
+  dots.forEach(function (d, k) { d.classList.toggle("on", k === i); });
+}
+dots.forEach(function (d, k) { d.onclick = function () { setSlide(k); }; });
+setInterval(function () { setSlide((adIdx + 1) % slides.length); }, 4800);
+
+var io = new IntersectionObserver(function (entries) {
+  entries.forEach(function (en) {
+    if (!en.isIntersecting) return;
+    io.unobserve(en.target);
+    var el = en.target;
+    var end = parseFloat(el.dataset.count);
+    var pre = el.dataset.prefix || "";
+    var suf = el.dataset.suffix || "";
+    var dec = String(end).indexOf(".") !== -1 ? 1 : 0;
+    var t0 = performance.now();
+    (function step(now) {
+      var p = Math.min((now - t0) / 1100, 1);
+      var v = end * (1 - Math.pow(1 - p, 3));
+      el.textContent = pre + v.toFixed(dec) + suf;
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  });
+}, { threshold: 0.4 });
+document.querySelectorAll("[data-count]").forEach(function (el) { io.observe(el); });
+</script>
+</body>
+</html>

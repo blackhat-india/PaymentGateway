@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merchant Console — SecureSankalp</title>
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 15px 18px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  margin-bottom: 16px;
+}
+.status-banner.warn { background: var(--amber-soft); border-color: #f3d5ae; }
+.status-banner.ok { background: var(--emerald-soft); border-color: var(--emerald-border); }
+.status-banner h4 { font-size: 14.5px; margin-bottom: 2px; }
+.status-banner p { font-size: 12.8px; color: var(--ink-2); }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.kpi {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px 20px;
+}
+.kpi small { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+.kpi b { display: block; font-size: 25px; font-weight: 800; margin-top: 6px; letter-spacing: -0.7px; font-variant-numeric: tabular-nums; }
+.kpi b.em { color: var(--emerald); }
+.kpi span { font-size: 12px; color: var(--muted); }
+
+.pane { display: none; }
+.pane.active { display: block; animation: fadeUp 0.25s ease both; }
+
+.filter-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.filter-bar .input { width: auto; min-height: 40px; padding: 8px 12px; font-size: 13.5px; }
+.filter-bar input.grow { flex: 1; min-width: 210px; }
+
+.dom-pill {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  margin: 2px 4px 2px 0;
+}
+
+.secret-reveal {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  margin: 12px 0;
+}
+.secret-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.secret-row:last-child { border-bottom: 0; }
+.secret-row code { font-size: 12.5px; font-weight: 700; word-break: break-all; color: var(--ink); }
+
+.split-2 { display: grid; grid-template-columns: 390px 1fr; gap: 20px; align-items: start; }
+
+.notif-list { display: grid; gap: 11px; }
+.notif-item {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 18px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.notif-item.unread {
+  border-color: var(--emerald-border);
+  box-shadow: 0 6px 20px rgba(12, 140, 82, 0.08);
+}
+.notif-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+.notif-title-wrap { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.notif-top h4 { font-size: 14.8px; color: var(--ink); }
+.unread-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: var(--emerald-soft);
+  border: 1px solid var(--emerald-border);
+  color: var(--emerald-dark);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.unread-tag i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--emerald);
+  animation: pulseEmerald 1.8s infinite;
+}
+.notif-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 9px; }
+.notif-meta span {
+  font-size: 11.5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  font-family: var(--mono);
+}
+
+.dash-docs-grid { display: flex; flex-direction: column; gap: 20px; }
+.dash-docs-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  position: sticky;
+  top: 78px;
+  z-index: 30;
+}
+.dash-docs-pills a {
+  padding: 7px 13px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+  transition: all 0.16s ease;
+}
+.dash-docs-pills a:hover { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--emerald-dark); }
+.dash-docs-grid .docs-main {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 28px;
+}
+
+.danger-zone {
+  margin-top: 22px;
+  border: 1px solid #f5c2c2;
+  background: #fff9f9;
+  border-radius: 18px;
+  padding: 22px;
+}
+
+.profile-menu-wrap {
+  position: relative;
+}
+.sb-profile-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: #171d1a;
+  border: 1px solid #28312c;
+  color: #edf2ef;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+.sb-profile-btn:hover, .sb-profile-btn.open {
+  background: #1f2723;
+  border-color: #3a4740;
+}
+.sb-profile-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.sb-av {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--emerald);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.sb-prof-meta {
+  min-width: 0;
+}
+.sb-prof-meta strong {
+  display: block;
+  font-size: 12.8px;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sb-prof-meta span {
+  display: block;
+  font-size: 11px;
+  color: #8fa096;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sb-prof-chev {
+  font-size: 11px;
+  color: #8fa096;
+  flex-shrink: 0;
+  transition: transform 0.16s ease;
+}
+.sb-profile-btn.open .sb-prof-chev {
+  transform: rotate(180deg);
+}
+.profile-popover {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+  background: #ffffff;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 18px 42px rgba(10, 15, 13, 0.28);
+  display: none;
+  z-index: 60;
+  animation: fadeUp 0.16s ease both;
+}
+.profile-popover.show {
+  display: block;
+}
+.pm-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.pm-item:hover {
+  background: var(--surface);
+  color: var(--emerald-dark);
+}
+.pm-item.danger {
+  color: var(--red);
+}
+.pm-item.danger:hover {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.pm-ic {
+  width: 18px;
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.85;
+}
+.pm-sep {
+  height: 1px;
+  background: var(--line);
+  margin: 4px 6px;
+}
+
+.sess-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 13px 15px;
+  background: var(--surface);
+  margin-bottom: 10px;
+}
+.sess-card.is-current {
+  background: #ffffff;
+  border-color: var(--emerald-border);
+}
+.sess-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sess-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 7px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.pref-row:last-child { border-bottom: 0; }
+.pref-row input { width: 17px; height: 17px; accent-color: var(--emerald); flex-shrink: 0; }
+
+@media (max-width: 980px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .split-2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+  .dash-docs-grid .docs-main { padding: 18px; }
+}
+</style>
+</head>
+<body>
+<div class="app-shell" id="app-shell" style="display:none">
+  <div class="sb-backdrop" id="sb-backdrop"></div>
+
+  <aside class="app-sidebar">
+    <div class="sb-head">
+      <a href="/dashboard" class="brand-link" id="sb-brand"></a>
+    </div>
+
+    <div class="sb-profile">
+      <strong id="sb-biz-name">Merchant</strong>
+      <small id="sb-user-email">—</small>
+      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap" id="sb-status-pills"></div>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="sb-sec-lbl">Workspace</div>
+      <button type="button" class="sb-item active" data-pane="overview" data-title="Overview &amp; Website Analytics">
+        <span class="sb-item-left"><i class="sb-ic">⊞</i><span>Overview</span></span>
+      </button>
+      <button type="button" class="sb-item" data-pane="orders" data-title="Transactions &amp; Orders">
+        <span class="sb-item-left"><i class="sb-ic">⇄</i><span>Transactions</span></span>
+      </button>
+      <button type="button" class="sb-item" data-pane="pages" data-title="Payment Pages &amp; Links">
+        <span class="sb-item-left"><i class="sb-ic">⬚</i><span>Payment Pages</span></span>
+      </button>
+
+      <div class="sb-sec-lbl">Developers &amp; Security</div>
+      <button type="button" class="sb-item" data-pane="keys" data-title="API Keys &amp; Key Usage Radar">
+        <span class="sb-item-left"><i class="sb-ic">◈</i><span>API Keys &amp; Radar</span></span>
+      </button>
+      <button type="button" class="sb-item" data-pane="domains" data-title="Website Domain Approvals">
+        <span class="sb-item-left"><i class="sb-ic">⊕</i><span>Website Domains</span></span>
+        <span class="sb-pill" id="sb-dom-count">0</span>
+      </button>
+      <button type="button" class="sb-item" data-pane="docs" data-title="API, Popup SDK &amp; Telegram Bot Docs">
+        <span class="sb-item-left"><i class="sb-ic">▤</i><span>API &amp; Bot Docs</span></span>
+      </button>
+
+      <div class="sb-sec-lbl">Alerts &amp; Account</div>
+      <button type="button" class="sb-item" data-pane="notifications" data-title="Activity Alerts &amp; Messages">
+        <span class="sb-item-left"><i class="sb-ic">✉</i><span>Notifications</span></span>
+        <span class="sb-pill warn" id="sb-notif-pill" style="display:none">0</span>
+      </button>
+      <button type="button" class="sb-item" data-pane="account" data-title="Account &amp; Security">
+        <span class="sb-item-left"><i class="sb-ic">⚙</i><span>Account &amp; Security</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <div class="profile-menu-wrap" id="profile-menu-wrap">
+        <div class="profile-popover" id="profile-popover">
+          <button type="button" class="pm-item" data-prof-act="edit-profile"><span class="pm-ic">&#9998;</span><span>Edit Profile</span></button>
+          <button type="button" class="pm-item" data-prof-act="sessions"><span class="pm-ic">&#128187;</span><span>Active Sessions</span></button>
+          <button type="button" class="pm-item" data-prof-act="settings"><span class="pm-ic">&#9881;</span><span>Settings</span></button>
+          <button type="button" class="pm-item" data-prof-act="change-password" id="pm-change-pw" style="display:none"><span class="pm-ic">&#128273;</span><span>Change Password</span></button>
+          <div class="pm-sep"></div>
+          <button type="button" class="pm-item danger" data-prof-act="logout"><span class="pm-ic">&#8617;</span><span>Sign Out</span></button>
+        </div>
+        <button type="button" class="sb-profile-btn" id="btn-profile-menu">
+          <span class="sb-profile-left">
+            <span class="sb-av" id="sb-av-init">M</span>
+            <span class="sb-prof-meta">
+              <strong id="sb-prof-name">Profile</strong>
+              <span id="sb-prof-sub">Manage account</span>
+            </span>
+          </span>
+          <span class="sb-prof-chev">&#9650;</span>
+        </button>
+      </div>
+      <div class="sb-credit">Powered By #TEAMENTHEM · Nitish Sharma</div>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="app-topbar">
+      <div class="topbar-left">
+        <button type="button" class="slider-toggle" id="btn-slider" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="topbar-title" id="topbar-title">Overview &amp; Website Analytics</div>
+      </div>
+      <div class="topbar-right">
+        <button type="button" class="btn btn-emerald btn-sm" id="btn-top-newkey">+ API Key</button>
+        <button type="button" class="notif-btn" id="btn-bell" title="Notifications">
+          <span>&#128276;</span>
+          <span class="notif-dot" id="bell-dot">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-content">
+      <div id="verify-email-slot"></div>
+      <div id="live-status-slot"></div>
+
+      <section class="pane active" id="pane-overview">
+        <div class="kpi-grid" id="kpi-grid"></div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div>
+              <h3 style="font-size:16px">Revenue &amp; Orders by Website / Bot</h3>
+              <p style="font-size:12.5px;color:var(--muted)">Automatic breakdown of every website, Telegram bot, and /p/ payment page on your account</p>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" id="btn-open-docs-quick">View Telegram &amp; Website Docs &rarr;</button>
+          </div>
+          <div class="table-wrap" style="border:0;border-radius:0">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Channel / Website</th>
+                  <th>Origin Domain</th>
+                  <th>Total Orders</th>
+                  <th>Paid Orders</th>
+                  <th>Live Revenue</th>
+                  <th>Test Volume</th>
+                </tr>
+              </thead>
+              <tbody id="websites-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-orders">
+        <div class="filter-bar">
+          <input type="text" id="f-q" class="input grow" placeholder="Search Order ID, UTR, payer name, customer email...">
+          <select id="f-mode" class="input">
+            <option value="">All Modes</option>
+            <option value="live">Live Mode</option>
+            <option value="test">Test Mode</option>
+          </select>
+          <select id="f-status" class="input">
+            <option value="">All Statuses</option>
+            <option value="PAID">PAID</option>
+            <option value="PENDING">PENDING</option>
+            <option value="EXPIRED">EXPIRED</option>
+            <option value="REFUNDED">REFUNDED</option>
+            <option value="CANCELLED">CANCELLED</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-refresh-orders">Refresh</button>
+          <button type="button" class="btn btn-dark btn-sm" id="btn-export-csv">Export CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order Ref</th>
+                <th>Channel / Domain</th>
+                <th>Mode</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>UTR / Payer</th>
+                <th>Customer &amp; Receipt</th>
+                <th>Created</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-keys">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+          <div>
+            <h3 style="font-size:17px">Your API Keys &amp; Domain Locks</h3>
+            <p style="font-size:13px;color:var(--muted)">Websites require Admin-approved domains. Telegram Bots work server-side when Bot API is enabled.</p>
+          </div>
+          <button type="button" class="btn btn-emerald btn-sm" id="btn-new-key-2">+ Generate API Key</button>
+        </div>
+        <div class="table-wrap" style="margin-bottom:24px">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Channel / Website</th>
+                <th>Key ID</th>
+                <th>Mode</th>
+                <th>Authorized Domains</th>
+                <th>Limit</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="keys-tbody"></tbody>
+          </table>
+        </div>
+
+        <h3 style="font-size:16.5px;margin-bottom:4px">Live Key-to-Website Usage Radar</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Real-time detection of which website domain or bot is calling your API keys — unauthorized attempts are blocked and emailed to you.</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>API Key</th>
+                <th>Detected Domain / Channel</th>
+                <th>Authorization</th>
+                <th>Requests</th>
+                <th>Blocked Hits</th>
+                <th>Last Visitor IP</th>
+                <th>Last Active</th>
+              </tr>
+            </thead>
+            <tbody id="detections-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-domains">
+        <div class="split-2">
+          <div class="card">
+            <h3 style="font-size:16.5px;margin-bottom:4px">Submit Website Domain</h3>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Add your website URL. Once Admin verifies and approves your domain, Live checkout &amp; detection activates on it.</p>
+            <form id="form-domain">
+              <div class="field">
+                <label>Website Domain URL</label>
+                <input id="dom-url" class="input" type="text" placeholder="https://mywebsite.in" required>
+              </div>
+              <button type="submit" class="btn btn-emerald btn-block" id="btn-add-dom">Submit for Admin Approval</button>
+            </form>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table" style="min-width:520px">
+              <thead>
+                <tr>
+                  <th>Domain</th>
+                  <th>Status</th>
+                  <th>Verification Note</th>
+                  <th>Submitted</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="domains-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-pages">
+        <div class="split-2" style="margin-bottom:26px">
+          <div class="card">
+            <h3 style="font-size:16.5px;margin-bottom:4px">Create Hosted Payment Page</h3>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Dedicated business portal at <code>/p/your-custom-slug</code>.</p>
+            <form id="form-ppage">
+              <div class="field">
+                <label>API Key / Environment</label>
+                <select id="pp-key" class="input" required></select>
+              </div>
+              <div class="field">
+                <label>Payment Page Title</label>
+                <input id="pp-title" class="input" type="text" placeholder="Semester Fee / Pro Membership" required>
+              </div>
+              <div class="field">
+                <label>Custom URL Slug <span>(optional)</span></label>
+                <div class="input-group">
+                  <span class="prefix">/p/</span>
+                  <input id="pp-slug" class="input mono" type="text" placeholder="semester-fee-2026">
+                </div>
+              </div>
+              <div class="field">
+                <label>Fixed Amount (₹) <span>(leave blank if customer enters)</span></label>
+                <input id="pp-amt" class="input" type="number" min="1" step="0.01" placeholder="e.g. 499">
+              </div>
+              <div class="field">
+                <label>Description <span>(optional)</span></label>
+                <input id="pp-desc" class="input" type="text" placeholder="Official fee collection portal">
+              </div>
+              <button type="submit" class="btn btn-emerald btn-block" id="btn-create-pp">Create /p/ Payment Page</button>
+            </form>
+          </div>
+
+          <div>
+            <div class="table-wrap" style="margin-bottom:20px">
+              <table class="data-table" style="min-width:520px">
+                <thead>
+                  <tr>
+                    <th>Page Title</th>
+                    <th>Dedicated URL</th>
+                    <th>Amount</th>
+                    <th>Mode</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="ppages-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <h3 style="font-size:15.5px;margin-bottom:4px">Quick One-Time Payment Link (<code>/pay/...</code>)</h3>
+              <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px">Generate a single-use 10-minute link at <code>/pay/pl_...</code> for WhatsApp or email invoices.</p>
+              <form id="form-plink" style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end">
+                <div><label style="font-size:12px;font-weight:600">Amount (₹)</label><input id="pl-amt" class="input" type="number" min="1" value="299" required></div>
+                <div><label style="font-size:12px;font-weight:600">Customer Email (optional)</label><input id="pl-email" class="input" type="email" placeholder="buyer@mail.com"></div>
+                <button type="submit" class="btn btn-dark" id="btn-make-link">Create Link</button>
+              </form>
+              <div id="plink-output" style="margin-top:12px"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-docs">
+        <div id="dash-docs-root"></div>
+      </section>
+
+      <section class="pane" id="pane-notifications">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div>
+            <h3 style="font-size:17px">Security Alerts, Payments &amp; Admin Broadcasts</h3>
+            <p style="font-size:13px;color:var(--muted)">Important login, live payment, domain &amp; security alerts are emailed from <code>securesankalpbharat@gmail.com</code>.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-mark-all-read">Mark All as Read</button>
+        </div>
+        <div class="notif-list" id="notif-list"></div>
+      </section>
+
+      <section class="pane" id="pane-account">
+        <div class="card" id="account-info-card"></div>
+
+        <div class="danger-zone">
+          <h3 style="color:var(--red);font-size:17px;margin-bottom:6px">Delete Merchant Account (30-Day Encrypted Vault)</h3>
+          <p style="font-size:13.5px;color:var(--ink-2);line-height:1.6;margin-bottom:14px">
+            Deleting your account deactivates all API keys and payment pages, encrypts your account data with <strong>Fernet AES-128</strong>, and schedules permanent auto-deletion after <strong>30 days</strong>. Signing in within 30 days automatically restores your account.
+          </p>
+          <button type="button" class="btn btn-danger" id="btn-delete-account">Delete My Account</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-mini-foot">
+      <span>SecureSankalp Merchant Console</span>
+      <span>Developed by <strong>Nitish Sharma</strong> · Powered By <strong>#TEAMENTHEM</strong></span>
+    </footer>
+  </div>
+</div>
+
+<script src="/assets/ui.js"></script>
+<script src="/sdk/checkout.js"></script>
+<script src="/assets/docs_content.js"></script>
+<script>
+document.getElementById("sb-brand").innerHTML = SS.brandHTML();
+
+var token = localStorage.getItem("ss_user_token") || "";
+
+var currentUser = null;
+var cachedKeys = [];
+var cachedOrders = [];
+var cachedDomains = [];
+var docsRenderedForKey = null;
+var verifyReminderShown = false;
+var onboardingModalOpen = false;
+
+var shell = document.getElementById("app-shell");
+var sliderBtn = document.getElementById("btn-slider");
+sliderBtn.onclick = function () {
+  if (window.innerWidth <= 920) {
+    var open = shell.classList.toggle("mobile-open");
+    sliderBtn.classList.toggle("is-active", open);
+  } else {
+    var col = shell.classList.toggle("collapsed");
+    sliderBtn.classList.toggle("is-active", col);
+  }
+};
+document.getElementById("sb-backdrop").onclick = function () {
+  shell.classList.remove("mobile-open");
+  sliderBtn.classList.remove("is-active");
+};
+
+function ensureDashDocsRendered() {
+  var firstKey = cachedKeys.length ? cachedKeys[0].key_id : "";
+  if (docsRenderedForKey === firstKey && document.getElementById("dash-docs-root").innerHTML) return;
+  docsRenderedForKey = firstKey;
+  SS_RENDER_DOCS(document.getElementById("dash-docs-root"), {
+    inDashboard: true,
+    defaultKey: firstKey || "ss_live_your_key_id"
+  });
+}
+
+function switchPane(paneName) {
+  document.querySelectorAll(".sb-item[data-pane]").forEach(function (b) {
+    var on = b.dataset.pane === paneName;
+    b.classList.toggle("active", on);
+    if (on) document.getElementById("topbar-title").textContent = b.dataset.title;
+  });
+  document.querySelectorAll(".pane").forEach(function (p) {
+    p.classList.toggle("active", p.id === "pane-" + paneName);
+  });
+  shell.classList.remove("mobile-open");
+  if (window.innerWidth <= 920) sliderBtn.classList.remove("is-active");
+  if (paneName === "notifications") loadNotifications();
+  if (paneName === "keys") { loadKeys(); loadDetections(); }
+  if (paneName === "domains") loadDomains();
+  if (paneName === "pages") loadPaymentPages();
+  if (paneName === "docs") ensureDashDocsRendered();
+}
+
+document.querySelectorAll(".sb-item[data-pane]").forEach(function (b) {
+  b.onclick = function () { switchPane(b.dataset.pane); };
+});
+document.getElementById("btn-bell").onclick = function () { switchPane("notifications"); };
+document.getElementById("btn-open-docs-quick").onclick = function () { switchPane("docs"); };
+
+async function mApi(path, opts) {
+  var o = opts || {};
+  o.headers = Object.assign({}, o.headers || {});
+  if (token) o.headers["Authorization"] = "Bearer " + token;
+  var r = await fetch(path, o);
+  if (r.status === 401) {
+    localStorage.removeItem("ss_user_token");
+    localStorage.removeItem("ss_user_name");
+    try { await fetch("/api/auth/logout", { method: "POST" }); } catch (e) {}
+    window.location.replace("/login");
+    throw new Error("Session expired");
+  }
+  var d = await r.json().catch(function () { return {}; });
+  if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "Request failed");
+  return d;
+}
+
+async function doSignOut() {
+  try { await fetch("/api/auth/logout", { method: "POST", headers: token ? { "Authorization": "Bearer " + token } : {} }); } catch (e) {}
+  localStorage.removeItem("ss_user_token");
+  localStorage.removeItem("ss_user_name");
+  window.location.replace("/login");
+}
+
+var profBtn = document.getElementById("btn-profile-menu");
+var profPop = document.getElementById("profile-popover");
+function closeProfileMenu() {
+  profPop.classList.remove("show");
+  profBtn.classList.remove("open");
+}
+profBtn.onclick = function (e) {
+  e.stopPropagation();
+  var on = profPop.classList.toggle("show");
+  profBtn.classList.toggle("open", on);
+};
+document.addEventListener("click", function (e) {
+  if (!document.getElementById("profile-menu-wrap").contains(e.target)) {
+    closeProfileMenu();
+  }
+});
+
+function openEditProfileModal() {
+  var u = currentUser || {};
+  SS.modal({
+    title: "Edit Merchant Profile",
+    subtitle: "Update your contact, business name, or primary website URL.",
+    maxWidth: "490px",
+    html:
+      '<form id="ep-form">' +
+        '<div class="field"><label>Full Name</label><input id="ep-name" class="input" value="' + SS.esc(u.full_name || "") + '" required></div>' +
+        '<div class="field"><label>Mobile Number</label><div class="input-group"><span class="prefix">+91</span><input id="ep-phone" class="input" type="tel" maxlength="10" value="' + SS.esc(u.phone || "") + '" required></div></div>' +
+        '<div class="field"><label>Business / Brand Name</label><input id="ep-biz" class="input" value="' + SS.esc(u.business_name || "") + '" required></div>' +
+        '<div class="field"><label>Primary Website URL <span>(optional if Telegram Bot only)</span></label><input id="ep-site" class="input" value="' + SS.esc(u.website_url || "") + '" placeholder="https://mywebsite.in"></div>' +
+        '<label style="display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;margin-bottom:12px;cursor:pointer">' +
+          '<input type="checkbox" id="ep-tg" ' + (u.use_telegram_bot ? 'checked' : '') + ' style="width:17px;height:17px;accent-color:var(--emerald)"> Enable Telegram Bot integration flag' +
+        '</label>' +
+        '<p id="ep-err" class="err-text"></p>' +
+        '<div class="ui-modal-actions"><button type="submit" class="btn btn-emerald" id="ep-save">Save Profile</button></div>' +
+      '</form>',
+    onMount: function (ctrl) {
+      var ph = ctrl.body.querySelector("#ep-phone");
+      ph.addEventListener("input", function (e) { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 10); });
+      ctrl.body.querySelector("#ep-form").onsubmit = async function (e) {
+        e.preventDefault();
+        var err = ctrl.body.querySelector("#ep-err");
+        var btn = ctrl.body.querySelector("#ep-save");
+        err.textContent = "";
+        btn.disabled = true; btn.textContent = "Saving...";
+        try {
+          await mApi("/api/merchant/profile", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              full_name: ctrl.body.querySelector("#ep-name").value.trim(),
+              phone: ctrl.body.querySelector("#ep-phone").value.trim(),
+              business_name: ctrl.body.querySelector("#ep-biz").value.trim(),
+              website_url: ctrl.body.querySelector("#ep-site").value.trim(),
+              use_telegram_bot: ctrl.body.querySelector("#ep-tg").checked
+            })
+          });
+          SS.toast("Profile updated", "success");
+          ctrl.close();
+          await Promise.all([loadOverview(), loadDomains()]);
+        } catch (ex) {
+          err.textContent = ex.message;
+          btn.disabled = false; btn.textContent = "Save Profile";
+        }
+      };
+    }
+  });
+}
+
+function openSettingsModal() {
+  var u = currentUser || {};
+  var p = u.email_prefs || {};
+  SS.modal({
+    title: "Account & Email Settings",
+    subtitle: "Control which important emails SecureSankalp sends to " + SS.esc(u.email || ""),
+    maxWidth: "480px",
+    html:
+      '<form id="pref-form">' +
+        '<label class="pref-row"><div><strong>Sign-In &amp; Device Alerts</strong><div style="font-size:12px;color:var(--muted)">Email IP &amp; location whenever your account signs in</div></div><input type="checkbox" id="pf-login" ' + (p.email_on_login !== false ? 'checked' : '') + '></label>' +
+        '<label class="pref-row"><div><strong>Live Payment Receipts</strong><div style="font-size:12px;color:var(--muted)">Email merchant summary when live UPI payments settle</div></div><input type="checkbox" id="pf-pay" ' + (p.email_on_payment !== false ? 'checked' : '') + '></label>' +
+        '<label class="pref-row"><div><strong>Security &amp; Domain Updates</strong><div style="font-size:12px;color:var(--muted)">Secret rotations, blocked domains &amp; domain approvals</div></div><input type="checkbox" id="pf-sec" ' + (p.email_on_security !== false ? 'checked' : '') + '></label>' +
+        '<div class="ui-modal-actions" style="justify-content:space-between;margin-top:18px">' +
+          '<button type="button" class="btn btn-outline btn-sm" id="pf-open-acc">Open Account &amp; Security</button>' +
+          '<button type="submit" class="btn btn-emerald" id="pf-save">Save Preferences</button>' +
+        '</div>' +
+      '</form>',
+    onMount: function (ctrl) {
+      ctrl.body.querySelector("#pf-open-acc").onclick = function () {
+        ctrl.close();
+        switchPane("account");
+      };
+      ctrl.body.querySelector("#pref-form").onsubmit = async function (e) {
+        e.preventDefault();
+        var btn = ctrl.body.querySelector("#pf-save");
+        btn.disabled = true; btn.textContent = "Saving...";
+        try {
+          await mApi("/api/merchant/preferences", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email_on_login: ctrl.body.querySelector("#pf-login").checked,
+              email_on_payment: ctrl.body.querySelector("#pf-pay").checked,
+              email_on_security: ctrl.body.querySelector("#pf-sec").checked
+            })
+          });
+          SS.toast("Email settings saved", "success");
+          ctrl.close();
+          await loadOverview();
+        } catch (ex) {
+          SS.toast(ex.message, "error");
+          btn.disabled = false; btn.textContent = "Save Preferences";
+        }
+      };
+    }
+  });
+}
+
+function openChangePasswordModal() {
+  if (!currentUser || currentUser.auth_provider !== "email") return;
+  SS.modal({
+    title: "Change Account Password",
+    subtitle: "Only available for Email + Password accounts.",
+    maxWidth: "440px",
+    html:
+      '<form id="cpw-form">' +
+        '<div class="field"><label>Current Password</label><input id="cpw-cur" class="input" type="password" required></div>' +
+        '<div class="field"><label>New Password</label><input id="cpw-new" class="input" type="password" minlength="6" placeholder="At least 6 characters" required></div>' +
+        '<div class="field"><label>Confirm New Password</label><input id="cpw-conf" class="input" type="password" minlength="6" required></div>' +
+        '<p id="cpw-err" class="err-text"></p>' +
+        '<div class="ui-modal-actions"><button type="submit" class="btn btn-emerald" id="cpw-save">Update Password</button></div>' +
+      '</form>',
+    onMount: function (ctrl) {
+      ctrl.body.querySelector("#cpw-form").onsubmit = async function (e) {
+        e.preventDefault();
+        var err = ctrl.body.querySelector("#cpw-err");
+        var btn = ctrl.body.querySelector("#cpw-save");
+        err.textContent = "";
+        var cur = ctrl.body.querySelector("#cpw-cur").value;
+        var nw = ctrl.body.querySelector("#cpw-new").value;
+        var cf = ctrl.body.querySelector("#cpw-conf").value;
+        if (nw !== cf) { err.textContent = "New passwords do not match"; return; }
+        btn.disabled = true; btn.textContent = "Updating...";
+        try {
+          await mApi("/api/merchant/change-password", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ current_password: cur, new_password: nw })
+          });
+          SS.toast("Password updated successfully", "success");
+          ctrl.close();
+        } catch (ex) {
+          err.textContent = ex.message;
+          btn.disabled = false; btn.textContent = "Update Password";
+        }
+      };
+    }
+  });
+}
+
+async function openActiveSessionsModal() {
+  SS.modal({
+    title: "Active Sessions & Login History",
+    subtitle: "Older sessions can deactivate newer logins anytime. Newer logins cannot end an older session for 7 days.",
+    maxWidth: "640px",
+    html: '<div id="sess-modal-body" style="padding:18px 0;text-align:center;color:var(--muted);font-size:13.5px">Loading device sessions...</div>',
+    onMount: async function (ctrl) {
+      async function refreshSessions() {
+        var box = ctrl.body.querySelector("#sess-modal-body");
+        box.style.textAlign = "left";
+        try {
+          var data = await mApi("/api/merchant/sessions");
+          var activeHtml = (data.active || []).map(function (s) {
+            var actBtn = "";
+            if (s.is_current) {
+              actBtn = '<span class="badge badge-VERIFIED">This Device</span>';
+            } else if (s.can_revoke) {
+              actBtn = '<button type="button" class="btn btn-danger btn-sm sess-revoke" data-sid="' + SS.esc(s.session_id) + '">Deactivate</button>';
+            } else {
+              actBtn = '<span class="badge badge-PENDING" title="' + SS.esc(s.lock_reason || "") + '">7-Day Lock (' + SS.esc(String(s.days_remaining || 1)) + 'd left)</span>';
+            }
+            return (
+              '<div class="sess-card ' + (s.is_current ? 'is-current' : '') + '">' +
+                '<div class="sess-top">' +
+                  '<div><strong>' + SS.esc(s.device || "Unknown Device") + '</strong>' +
+                    '<div style="font-size:12px;color:var(--ink-2);margin-top:2px">' + SS.esc(s.ip || "-") + ' · ' + SS.esc(s.location || "-") + '</div>' +
+                  '</div>' +
+                  '<div>' + actBtn + '</div>' +
+                '</div>' +
+                '<div class="sess-meta">' +
+                  '<span>Method: <b>' + SS.esc((s.auth_method || "email_otp").toUpperCase()) + '</b></span>' +
+                  '<span>Signed in: ' + SS.esc(SS.dt(s.created_at)) + '</span>' +
+                  '<span>Last seen: ' + SS.esc(SS.dt(s.last_seen)) + '</span>' +
+                '</div>' +
+                (!s.can_revoke && !s.is_current && s.lock_reason ? '<div style="font-size:11.5px;color:var(--amber);margin-top:6px">' + SS.esc(s.lock_reason) + '</div>' : '') +
+              '</div>'
+            );
+          }).join("");
+
+          var histHtml = (data.history || []).map(function (h) {
+            return (
+              '<div class="sess-card" style="opacity:0.84">' +
+                '<div class="sess-top">' +
+                  '<div><strong>' + SS.esc(h.device || "Unknown Device") + '</strong>' +
+                    '<div style="font-size:12px;color:var(--muted);margin-top:2px">' + SS.esc(h.ip || "-") + ' · ' + SS.esc(h.location || "-") + '</div>' +
+                  '</div>' +
+                  '<span class="badge">' + SS.esc(h.end_reason || "Ended") + '</span>' +
+                '</div>' +
+                '<div class="sess-meta">' +
+                  '<span>Signed in: ' + SS.esc(SS.dt(h.created_at)) + '</span>' +
+                  '<span>Ended: ' + SS.esc(SS.dt(h.ended_at)) + '</span>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join("");
+
+          box.innerHTML =
+            '<div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.6px;color:var(--muted);margin-bottom:8px">Active Sessions (' + (data.active || []).length + ')</div>' +
+            (activeHtml || '<p style="font-size:13px;color:var(--muted)">No active sessions.</p>') +
+            '<div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.6px;color:var(--muted);margin:16px 0 8px">Sign-In History</div>' +
+            (histHtml || '<p style="font-size:13px;color:var(--muted)">No past sessions recorded yet.</p>');
+
+          box.querySelectorAll(".sess-revoke").forEach(function (b) {
+            b.onclick = function () {
+              var sid = b.dataset.sid;
+              SS.confirm({
+                title: "Deactivate Session?",
+                message: "That device will be signed out immediately.",
+                okText: "Deactivate",
+                danger: true,
+                onConfirm: async function () {
+                  try {
+                    await mApi("/api/merchant/sessions/" + encodeURIComponent(sid), { method: "DELETE" });
+                    SS.toast("Session deactivated", "success");
+                    await refreshSessions();
+                  } catch (ex) { SS.toast(ex.message, "error"); }
+                }
+              });
+            };
+          });
+        } catch (ex) {
+          box.innerHTML = '<p class="err-text">' + SS.esc(ex.message) + '</p>';
+        }
+      }
+      await refreshSessions();
+    }
+  });
+}
+
+document.querySelectorAll(".pm-item[data-prof-act]").forEach(function (btn) {
+  btn.onclick = function () {
+    var act = btn.dataset.profAct;
+    closeProfileMenu();
+    if (act === "edit-profile") openEditProfileModal();
+    if (act === "sessions") openActiveSessionsModal();
+    if (act === "settings") openSettingsModal();
+    if (act === "change-password") openChangePasswordModal();
+    if (act === "logout") doSignOut();
+  };
+});
+
+function updateUnreadBadges(n) {
+  var dot = document.getElementById("bell-dot");
+  var pill = document.getElementById("sb-notif-pill");
+  if (n > 0) {
+    dot.textContent = n > 99 ? "99+" : String(n);
+    dot.classList.add("show");
+    pill.textContent = String(n);
+    pill.style.display = "inline-block";
+  } else {
+    dot.classList.remove("show");
+    pill.style.display = "none";
+  }
+}
+
+function showKeySecretModal(info, heading) {
+  var snippet =
+    '<script src="' + window.location.origin + '/sdk/checkout.js"><\/script>\n' +
+    '<script>\n' +
+    '  new SecureSankalp({\n' +
+    '    key: "' + info.key_id + '",\n' +
+    '    amount: 499,\n' +
+    '    note: "Order Payment",\n' +
+    '    onSuccess: function (res) { console.log("Paid UTR:", res.utr); }\n' +
+    '  }).open();\n' +
+    '<\/script>';
+
+  SS.modal({
+    title: heading || "Save Your API Credentials",
+    subtitle: "Copy your Key Secret now — it is encrypted and never shown again.",
+    maxWidth: "540px",
+    persistent: true,
+    html:
+      '<div class="secret-reveal">' +
+        '<div class="secret-row"><span>Mode</span><span class="badge badge-' + SS.esc(info.mode || "test") + '">' + SS.esc((info.mode || "test").toUpperCase()) + '</span></div>' +
+        '<div class="secret-row"><span>Key ID</span><div><code>' + SS.esc(info.key_id) + '</code> <button type="button" class="btn btn-soft btn-sm" id="cp-kid">Copy</button></div></div>' +
+        '<div class="secret-row"><span>Key Secret</span><div><code>' + SS.esc(info.key_secret) + '</code> <button type="button" class="btn btn-emerald btn-sm" id="cp-ksec">Copy Secret</button></div></div>' +
+      '</div>' +
+      '<div style="font-size:12.5px;font-weight:700;color:var(--ink-2);margin:14px 0 6px">Website Popup Embed:</div>' +
+      '<pre style="background:#141816;color:#e5ebe7;padding:13px;border-radius:11px;font-size:11.8px;overflow-x:auto;font-family:var(--mono)" id="mod-snip"></pre>' +
+      '<div class="ui-modal-actions">' +
+        '<button type="button" class="btn btn-outline" id="cp-snip">Copy Embed Code</button>' +
+        '<button type="button" class="btn btn-dark" id="done-sec">I Have Saved My Secret</button>' +
+      '</div>',
+    onMount: function (ctrl) {
+      ctrl.body.querySelector("#mod-snip").textContent = snippet;
+      ctrl.body.querySelector("#cp-kid").onclick = function () { SS.copy(info.key_id, "Key ID"); };
+      ctrl.body.querySelector("#cp-ksec").onclick = function () { SS.copy(info.key_secret, "Key Secret"); };
+      ctrl.body.querySelector("#cp-snip").onclick = function () { SS.copy(snippet, "Popup SDK snippet"); };
+      ctrl.body.querySelector("#done-sec").onclick = ctrl.close;
+    }
+  });
+}
+
+function showVerifyEmailPopup(u) {
+  if (verifyReminderShown) return;
+  verifyReminderShown = true;
+  SS.modal({
+    title: "Verify Your Email Address",
+    subtitle: "Account created via Google Sign-In",
+    maxWidth: "460px",
+    html:
+      '<p style="font-size:14px;color:var(--ink-2);line-height:1.65;margin-bottom:14px">' +
+        'We sent a confirmation link from <code>securesankalpbharat@gmail.com</code> to <strong>' + SS.esc(u.email) + '</strong>. ' +
+        'Please open your inbox and click the verification link to unlock full email alerts and live approval.' +
+      '</p>' +
+      '<div class="ui-modal-actions" style="justify-content:space-between">' +
+        '<button type="button" class="btn btn-soft" id="ev-resend">Resend Verification Link</button>' +
+        '<button type="button" class="btn btn-dark" id="ev-later">I\'ll Verify Later</button>' +
+      '</div>',
+    onMount: function (ctrl) {
+      ctrl.body.querySelector("#ev-later").onclick = ctrl.close;
+      ctrl.body.querySelector("#ev-resend").onclick = async function () {
+        var b = ctrl.body.querySelector("#ev-resend");
+        b.disabled = true; b.textContent = "Sending...";
+        try {
+          await mApi("/api/merchant/resend-verify-email", { method: "POST" });
+          SS.toast("Verification link emailed to " + u.email, "success");
+          ctrl.close();
+        } catch (ex) {
+          SS.toast(ex.message, "error");
+          b.disabled = false; b.textContent = "Resend Verification Link";
+        }
+      };
+    }
+  });
+}
+
+function openOnboardingModal(u) {
+  if (onboardingModalOpen) return;
+  onboardingModalOpen = true;
+  SS.modal({
+    title: "Complete Your Merchant Profile",
+    subtitle: "Tell us about your business or Telegram bot to generate your first API key.",
+    maxWidth: "510px",
+    persistent: true,
+    hideClose: true,
+    html:
+      '<form id="ob-form">' +
+        '<div class="field"><label>Your Full Name</label><input id="ob-name" class="input" value="' + SS.esc(u.full_name || "") + '" placeholder="Nitish Sharma" required></div>' +
+        '<div class="field"><label>Mobile Number</label><div class="input-group"><span class="prefix">+91</span><input id="ob-phone" class="input" type="tel" maxlength="10" placeholder="9876543210" required></div></div>' +
+        '<div class="field"><label>Business / Website / Bot Name</label><input id="ob-biz" class="input" placeholder="Enthem Store / VIP Bot" required></div>' +
+        '<div class="field"><label>Website Domain URL <span>(optional if only Telegram Bot)</span></label><input id="ob-site" class="input" placeholder="https://mywebsite.in"></div>' +
+        '<label style="display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;margin-bottom:12px;cursor:pointer">' +
+          '<input type="checkbox" id="ob-tg" style="width:17px;height:17px;accent-color:var(--emerald)"> I will also integrate SecureSankalp in a Telegram Bot' +
+        '</label>' +
+        '<p id="ob-err" class="err-text"></p>' +
+        '<button type="submit" class="btn btn-emerald btn-block btn-lg" id="ob-save">Save Profile &amp; Generate Test API Key &rarr;</button>' +
+      '</form>',
+    onMount: function (ctrl) {
+      var ph = ctrl.body.querySelector("#ob-phone");
+      ph.addEventListener("input", function (e) { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 10); });
+      ctrl.body.querySelector("#ob-form").onsubmit = async function (e) {
+        e.preventDefault();
+        var err = ctrl.body.querySelector("#ob-err");
+        var btn = ctrl.body.querySelector("#ob-save");
+        err.textContent = "";
+        btn.disabled = true; btn.textContent = "Setting up workspace...";
+        try {
+          var res = await mApi("/api/merchant/onboarding", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              full_name: ctrl.body.querySelector("#ob-name").value.trim(),
+              phone: ph.value.trim(),
+              business_name: ctrl.body.querySelector("#ob-biz").value.trim(),
+              website_url: ctrl.body.querySelector("#ob-site").value.trim(),
+              use_telegram_bot: ctrl.body.querySelector("#ob-tg").checked
+            })
+          });
+          onboardingModalOpen = false;
+          ctrl.close();
+          await Promise.all([loadOverview(), loadKeys(), loadDomains()]);
+          if (res.initial_key) {
+            showKeySecretModal(res.initial_key, "Workspace Ready! Save Your Initial Test Key");
+          } else if (!res.user.email_verified) {
+            showVerifyEmailPopup(res.user);
+          }
+        } catch (ex) {
+          err.textContent = ex.message;
+          btn.disabled = false; btn.textContent = "Save Profile & Generate Test API Key →";
+        }
+      };
+    }
+  });
+}
+
+function renderStatusBanners(u) {
+  var labelName = u.full_name || u.business_name || u.email.split("@")[0] || "Merchant";
+  var parts = labelName.trim().split(/\s+/);
+  var initials = parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : labelName.slice(0, 2).toUpperCase();
+  document.getElementById("sb-av-init").textContent = initials || "M";
+  document.getElementById("sb-prof-name").textContent = labelName;
+  document.getElementById("sb-prof-sub").textContent = u.auth_provider === "google" ? "Google Account" : "Email + OTP";
+  document.getElementById("pm-change-pw").style.display = u.auth_provider === "email" ? "flex" : "none";
+
+  document.getElementById("sb-biz-name").textContent = u.business_name || u.full_name || "New Merchant";
+  document.getElementById("sb-user-email").textContent = u.email;
+
+  var pills = [];
+  pills.push('<span class="badge ' + (u.live_unlocked ? 'badge-VERIFIED' : 'badge-PENDING') + '">' + (u.live_unlocked ? 'LIVE ACTIVE' : 'TEST MODE') + '</span>');
+  if (!u.email_verified) pills.push('<span class="badge badge-REJECTED">EMAIL UNVERIFIED</span>');
+  document.getElementById("sb-status-pills").innerHTML = pills.join("");
+
+  var evSlot = document.getElementById("verify-email-slot");
+  if (!u.email_verified) {
+    evSlot.innerHTML =
+      '<div class="status-banner warn">' +
+        '<div><h4>Verify your email address (' + SS.esc(u.email) + ')</h4><p>Click the verification link sent from <code>securesankalpbharat@gmail.com</code> to confirm your email.</p></div>' +
+        '<button type="button" class="btn btn-dark btn-sm" id="btn-resend-ev-bar">Resend Verification Link</button>' +
+      '</div>';
+    document.getElementById("btn-resend-ev-bar").onclick = async function () {
+      try {
+        await mApi("/api/merchant/resend-verify-email", { method: "POST" });
+        SS.toast("Verification link sent to " + u.email, "success");
+      } catch (ex) { SS.toast(ex.message, "error"); }
+    };
+  } else {
+    evSlot.innerHTML = "";
+  }
+
+  var liveSlot = document.getElementById("live-status-slot");
+  if (u.live_unlocked) {
+    liveSlot.innerHTML =
+      '<div class="status-banner ok">' +
+        '<div><h4>✓ Merchant Approved — Live Gateway &amp; Telegram Bot API Active</h4><p>All approved domains and live keys reconcile UPI payments automatically &amp; via 12-digit UTR matching.</p></div>' +
+        '<span class="badge badge-VERIFIED">LIVE READY</span>' +
+      '</div>';
+  } else {
+    liveSlot.innerHTML =
+      '<div class="status-banner warn">' +
+        '<div><h4>Test Mode Active · Domain / Account Approval Pending</h4><p>Your <code>ss_test_</code> API keys work immediately for website &amp; bot testing. Live keys unlock as soon as Admin approves your domain or merchant account.</p></div>' +
+        '<button type="button" class="btn btn-outline btn-sm" id="btn-go-doms">Manage Domains</button>' +
+      '</div>';
+    document.getElementById("btn-go-doms").onclick = function () { switchPane("domains"); };
+  }
+
+  document.getElementById("account-info-card").innerHTML =
+    '<h3 style="font-size:17px;margin-bottom:14px">Merchant Profile &amp; Security</h3>' +
+    '<div class="secret-reveal">' +
+      '<div class="secret-row"><span>Account ID</span><code>' + SS.esc(u.user_id) + '</code></div>' +
+      '<div class="secret-row"><span>Full Name</span><strong>' + SS.esc(u.full_name || "—") + '</strong></div>' +
+      '<div class="secret-row"><span>Business / Bot Name</span><strong>' + SS.esc(u.business_name || "—") + '</strong></div>' +
+      '<div class="secret-row"><span>Email</span><span>' + SS.esc(u.email) + ' ' + (u.email_verified ? '<span class="badge badge-PAID" style="font-size:10px">Verified</span>' : '<span class="badge badge-PENDING" style="font-size:10px">Unverified</span>') + '</span></div>' +
+      '<div class="secret-row"><span>Mobile</span><span>' + (u.phone ? "+91 " + SS.esc(u.phone) : "—") + '</span></div>' +
+      '<div class="secret-row"><span>Sign-In Method</span><span class="badge badge-VERIFIED">' + SS.esc((u.auth_provider || "email").toUpperCase()) + '</span></div>' +
+      '<div class="secret-row"><span>Live Mode Status</span><span class="badge ' + (u.live_unlocked ? 'badge-VERIFIED' : 'badge-PENDING') + '">' + (u.live_unlocked ? 'Approved' : 'Pending Approval') + '</span></div>' +
+    '</div>';
+}
+
+async function loadOverview() {
+  var d = await mApi("/api/merchant/overview");
+  currentUser = d.user;
+  localStorage.setItem("ss_user_name", currentUser.full_name || currentUser.email.split("@")[0]);
+  shell.style.display = "flex";
+
+  renderStatusBanners(currentUser);
+  updateUnreadBadges(d.unread_notifications || 0);
+  document.getElementById("sb-dom-count").textContent = d.approved_domains_count + "/" + d.domains_count;
+
+  document.getElementById("kpi-grid").innerHTML =
+    '<div class="kpi"><small>Live Revenue</small><b class="em">' + SS.inr(d.live_revenue) + '</b><span>' + d.live_paid_orders + ' live paid orders</span></div>' +
+    '<div class="kpi"><small>Total Orders</small><b>' + d.total_orders + '</b><span>' + d.live_orders + ' live · ' + d.test_orders + ' test</span></div>' +
+    '<div class="kpi"><small>Success Rate</small><b>' + d.success_rate + '%</b><span>' + d.paid_orders + ' confirmed</span></div>' +
+    '<div class="kpi"><small>Approved Domains</small><b>' + d.approved_domains_count + '</b><span>' + d.keys_count + ' API keys · ' + d.pages_count + ' /p/ pages</span></div>';
+
+  var wRows = (d.websites || []).map(function (w) {
+    return '<tr>' +
+      '<td><strong>' + SS.esc(w.website) + '</strong></td>' +
+      '<td><span class="dom-pill">' + SS.esc(w.domain) + '</span></td>' +
+      '<td>' + w.total_orders + '</td>' +
+      '<td>' + w.paid_orders + '</td>' +
+      '<td style="font-weight:700;color:var(--emerald-dark)">' + SS.inr(w.live_revenue) + '</td>' +
+      '<td style="color:var(--muted)">' + SS.inr(w.test_volume) + '</td>' +
+    '</tr>';
+  }).join("");
+  document.getElementById("websites-tbody").innerHTML = wRows || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px">No transactions recorded yet</td></tr>';
+
+  if (!currentUser.profile_completed) {
+    openOnboardingModal(currentUser);
+  } else if (!currentUser.email_verified) {
+    showVerifyEmailPopup(currentUser);
+  }
+}
+
+async function loadOrders() {
+  var q = document.getElementById("f-q").value.trim();
+  var mode = document.getElementById("f-mode").value;
+  var st = document.getElementById("f-status").value;
+  cachedOrders = await mApi("/api/merchant/orders?q=" + encodeURIComponent(q) + "&mode=" + encodeURIComponent(mode) + "&status=" + encodeURIComponent(st));
+
+  var html = cachedOrders.map(function (o, idx) {
+    var recTag = o.receipt_email_status === "SENT"
+      ? '<span class="badge badge-PAID" style="font-size:10px">Receipt Emailed</span>'
+      : (o.customer_email ? '<span style="font-size:11.5px;color:var(--muted)">' + SS.esc(o.customer_email) + '</span>' : '<span style="color:var(--muted)">—</span>');
+    var viewHref = o.link_token ? ("/pay/" + encodeURIComponent(o.link_token)) : ("/checkout/" + encodeURIComponent(o.order_ref));
+    return '<tr>' +
+      '<td><a href="' + viewHref + '" target="_blank" class="mono" style="font-weight:700;color:var(--emerald-dark)">' + SS.esc(o.order_ref) + '</a></td>' +
+      '<td><strong>' + SS.esc(o.website || "—") + '</strong><div style="font-size:11.5px;color:var(--muted)">' + SS.esc(o.source_domain || "") + '</div></td>' +
+      '<td><span class="badge badge-' + SS.esc(o.mode || "live") + '">' + SS.esc(o.mode || "live") + '</span></td>' +
+      '<td style="font-weight:700">' + SS.inr(o.unique_amount) + '</td>' +
+      '<td><span class="badge badge-' + SS.esc(o.status) + '">' + SS.esc(o.status) + '</span></td>' +
+      '<td><div class="mono" style="font-size:12.5px">' + SS.esc(o.utr || o.submitted_utr || "—") + '</div><div style="font-size:11px;color:var(--muted)">' + SS.esc(o.payer || "") + '</div></td>' +
+      '<td>' + recTag + '</td>' +
+      '<td style="font-size:12px;color:var(--muted)">' + SS.fmtDate(o.created_at) + '</td>' +
+      '<td><button type="button" class="btn btn-outline btn-sm" data-ord-idx="' + idx + '">Details</button></td>' +
+    '</tr>';
+  }).join("");
+  document.getElementById("orders-tbody").innerHTML = html || '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:30px">No orders found</td></tr>';
+  document.querySelectorAll("[data-ord-idx]").forEach(function (b) {
+    b.onclick = function () { openOrderModal(cachedOrders[Number(b.dataset.ordIdx)]); };
+  });
+}
+
+function openOrderModal(o) {
+  SS.modal({
+    title: "Order " + o.order_ref,
+    subtitle: (o.website || "Direct") + (o.source_domain ? " · " + o.source_domain : ""),
+    maxWidth: "510px",
+    html:
+      '<div class="secret-reveal">' +
+        '<div class="secret-row"><span>Status</span><span class="badge badge-' + SS.esc(o.status) + '">' + SS.esc(o.status) + '</span></div>' +
+        '<div class="secret-row"><span>Amount</span><strong>' + SS.inr(o.unique_amount) + ' (Base ₹' + SS.esc(o.base_amount) + ')</strong></div>' +
+        '<div class="secret-row"><span>UTR / RRN</span><code>' + SS.esc(o.utr || o.submitted_utr || "—") + '</code></div>' +
+        '<div class="secret-row"><span>Verification</span><span>' + SS.esc(o.verification_source || "—") + '</span></div>' +
+        '<div class="secret-row"><span>Payer Name</span><strong>' + SS.esc(o.payer || "—") + '</strong></div>' +
+        '<div class="secret-row"><span>Customer Email</span><span>' + SS.esc(o.customer_email || "—") + '</span></div>' +
+        '<div class="secret-row"><span>Receipt Email</span><span>' + SS.esc(o.receipt_email_status || "Not sent") + '</span></div>' +
+        '<div class="secret-row"><span>Webhook</span><span>' + SS.esc(o.webhook_status || "Not configured") + '</span></div>' +
+      '</div>' +
+      (o.status === "PAID"
+        ? '<div class="field" style="margin-top:14px"><label>Send / Resend Official Fee Receipt</label>' +
+          '<div style="display:flex;gap:8px"><input id="md-rec-em" class="input" type="email" value="' + SS.esc(o.customer_email || "") + '" placeholder="customer@email.com">' +
+          '<button type="button" class="btn btn-emerald btn-sm" id="md-send-rec">Send</button></div></div>' +
+          '<div class="ui-modal-actions" style="justify-content:space-between">' +
+          '<button type="button" class="btn btn-danger btn-sm" id="md-refund">Mark Refunded</button>' +
+          '<a href="/checkout/' + encodeURIComponent(o.order_ref) + '" target="_blank" class="btn btn-outline btn-sm">Open Receipt</a></div>'
+        : ''),
+    onMount: function (ctrl) {
+      var sb = ctrl.body.querySelector("#md-send-rec");
+      if (sb) {
+        sb.onclick = async function () {
+          var em = ctrl.body.querySelector("#md-rec-em").value.trim();
+          sb.disabled = true; sb.textContent = "Sending...";
+          try {
+            var res = await mApi("/api/merchant/orders/" + encodeURIComponent(o.order_ref) + "/send-receipt", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: em })
+            });
+            SS.toast("Fee receipt emailed to " + res.emailed_to, "success");
+            ctrl.close();
+            loadOrders();
+          } catch (ex) { SS.toast(ex.message, "error"); sb.disabled = false; sb.textContent = "Send"; }
+        };
+      }
+      var rb = ctrl.body.querySelector("#md-refund");
+      if (rb) {
+        rb.onclick = async function () {
+          ctrl.close();
+          var ok = await SS.confirm({ title: "Mark Order Refunded?", message: "Mark " + o.order_ref + " as REFUNDED and notify customer email?", okText: "Mark Refunded", danger: true });
+          if (!ok) return;
+          await mApi("/api/merchant/orders/" + encodeURIComponent(o.order_ref) + "/refund", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ reason: "Merchant processed UPI refund" })
+          });
+          SS.toast("Order marked REFUNDED", "info");
+          loadOrders();
+          loadOverview();
+        };
+      }
+    }
+  });
+}
+
+async function loadKeys() {
+  cachedKeys = await mApi("/api/merchant/keys");
+  var sel = document.getElementById("pp-key");
+  sel.innerHTML = cachedKeys.filter(function (k) { return k.active; }).map(function (k) {
+    return '<option value="' + SS.esc(k.key_id) + '">' + SS.esc(k.website_name) + ' (' + k.mode.toUpperCase() + ' · ' + SS.esc(k.key_id) + ')</option>';
+  }).join("");
+
+  var rows = cachedKeys.map(function (k, idx) {
+    var doms = (k.allowed_domains || []).map(function (d) { return '<span class="dom-pill">' + SS.esc(d) + '</span>'; }).join("") || '<span style="color:var(--muted)">Bot / Server</span>';
+    return '<tr>' +
+      '<td><strong>' + SS.esc(k.website_name) + '</strong>' + (k.allow_telegram_bot ? '<div style="font-size:11px;color:var(--emerald-dark)">Telegram Bot Enabled</div>' : '') + '</td>' +
+      '<td><code class="mono" style="font-size:12.5px">' + SS.esc(k.key_id) + '</code> <button type="button" class="btn btn-outline btn-sm" style="min-height:26px;padding:2px 8px;font-size:11px" data-cp-key="' + SS.esc(k.key_id) + '">Copy</button></td>' +
+      '<td><span class="badge badge-' + SS.esc(k.mode) + '">' + SS.esc(k.mode) + '</span></td>' +
+      '<td>' + doms + '</td>' +
+      '<td>₹' + Number(k.amount_limit).toLocaleString("en-IN") + '</td>' +
+      '<td><span class="badge badge-' + (k.active ? "ACTIVE" : "SUSPENDED") + '">' + (k.active ? "Active" : "Disabled") + '</span></td>' +
+      '<td style="display:flex;gap:6px;flex-wrap:wrap">' +
+        '<button type="button" class="btn btn-soft btn-sm" data-embed-idx="' + idx + '">Code</button>' +
+        (k.webhook_url ? '<button type="button" class="btn btn-outline btn-sm" data-wh-idx="' + idx + '">Test Hook</button>' : '') +
+        (k.mode === "test" && k.active ? '<button type="button" class="btn btn-emerald btn-sm" data-testpopup-idx="' + idx + '">Test Popup</button>' : '') +
+        '<button type="button" class="btn btn-outline btn-sm" data-edit-idx="' + idx + '">Edit</button>' +
+        '<button type="button" class="btn btn-danger btn-sm" data-del-idx="' + idx + '">Delete</button>' +
+      '</td>' +
+    '</tr>';
+  }).join("");
+  document.getElementById("keys-tbody").innerHTML = rows || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:26px">No API keys yet</td></tr>';
+
+  document.querySelectorAll("[data-cp-key]").forEach(function (b) { b.onclick = function () { SS.copy(b.dataset.cpKey, "Key ID"); }; });
+  document.querySelectorAll("[data-embed-idx]").forEach(function (b) { b.onclick = function () { openEmbedSnippetModal(cachedKeys[Number(b.dataset.embedIdx)]); }; });
+  document.querySelectorAll("[data-wh-idx]").forEach(function (b) {
+    b.onclick = async function () {
+      var k = cachedKeys[Number(b.dataset.whIdx)];
+      b.disabled = true; b.textContent = "Testing...";
+      try {
+        var r = await mApi("/api/merchant/keys/" + encodeURIComponent(k.key_id) + "/test-webhook", { method: "POST" });
+        if (r.ok) SS.toast("Webhook OK (" + r.status_code + ") in " + r.latency_ms + "ms", "success");
+        else SS.toast("Webhook failed: " + r.error, "error");
+      } catch (ex) { SS.toast(ex.message, "error"); }
+      b.disabled = false; b.textContent = "Test Hook";
+    };
+  });
+  document.querySelectorAll("[data-testpopup-idx]").forEach(function (b) {
+    b.onclick = function () {
+      var k = cachedKeys[Number(b.dataset.testpopupIdx)];
+      new SecureSankalp({
+        key: k.key_id,
+        amount: 149,
+        note: "Test Popup from " + k.website_name,
+        prefill: { email: currentUser ? currentUser.email : "" },
+        onSuccess: function (res) {
+          SS.toast("Popup verified! UTR: " + res.utr, "success");
+          loadOverview();
+          loadOrders();
+        }
+      }).open();
+    };
+  });
+  document.querySelectorAll("[data-edit-idx]").forEach(function (b) { b.onclick = function () { openEditKeyModal(cachedKeys[Number(b.dataset.editIdx)]); }; });
+  document.querySelectorAll("[data-del-idx]").forEach(function (b) {
+    b.onclick = async function () {
+      var k = cachedKeys[Number(b.dataset.delIdx)];
+      var ok = await SS.confirm({ title: "Revoke API Key?", message: "Websites and bots using " + k.key_id + " will stop immediately.", okText: "Revoke Key", danger: true });
+      if (!ok) return;
+      await mApi("/api/merchant/keys/" + encodeURIComponent(k.key_id), { method: "DELETE" });
+      SS.toast("API key revoked", "info");
+      loadKeys();
+      loadOverview();
+    };
+  });
+}
+
+async function loadDetections() {
+  var list = await mApi("/api/merchant/detections");
+  var rows = list.map(function (d) {
+    return '<tr>' +
+      '<td><code class="mono" style="font-size:12px">' + SS.esc(d.key_id) + '</code><div style="font-size:11px;color:var(--muted)">' + SS.esc(d.website_name) + '</div></td>' +
+      '<td><strong>' + SS.esc(d.detected_domain) + '</strong><div style="font-size:11px;color:var(--muted)">' + SS.esc(d.reason || "") + '</div></td>' +
+      '<td><span class="badge ' + (d.authorized ? "badge-PAID" : "badge-REJECTED") + '">' + (d.authorized ? "Authorized" : "Blocked") + '</span></td>' +
+      '<td>' + d.hits + '</td>' +
+      '<td style="color:' + (d.blocked_hits > 0 ? "var(--red);font-weight:700" : "var(--muted)") + '">' + (d.blocked_hits || 0) + '</td>' +
+      '<td class="mono" style="font-size:12px">' + SS.esc(d.last_ip || "—") + '</td>' +
+      '<td style="font-size:12px;color:var(--muted)">' + SS.fmtDate(d.last_seen_at) + '</td>' +
+    '</tr>';
+  }).join("");
+  document.getElementById("detections-tbody").innerHTML = rows || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:26px">No external API calls detected yet</td></tr>';
+}
+
+async function loadDomains() {
+  cachedDomains = await mApi("/api/merchant/domains");
+  var rows = cachedDomains.map(function (d) {
+    var stClass = d.status === "APPROVED" ? "VERIFIED" : d.status;
+    return '<tr>' +
+      '<td><strong class="mono">' + SS.esc(d.domain) + '</strong><div style="font-size:11.5px;color:var(--muted)">' + SS.esc(d.url) + '</div></td>' +
+      '<td><span class="badge badge-' + stClass + '">' + SS.esc(d.status) + '</span></td>' +
+      '<td style="font-size:12.5px;color:var(--ink-2)">' + SS.esc(d.admin_note || "—") + '</td>' +
+      '<td style="font-size:12px;color:var(--muted)">' + SS.fmtDate(d.created_at) + '</td>' +
+      '<td><button type="button" class="btn btn-danger btn-sm" data-del-dom="' + SS.esc(d.domain_id) + '">Remove</button></td>' +
+    '</tr>';
+  }).join("");
+  document.getElementById("domains-tbody").innerHTML = rows || '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:26px">Submit your website URL on the left to request approval</td></tr>';
+
+  document.querySelectorAll("[data-del-dom]").forEach(function (b) {
+    b.onclick = async function () {
+      await mApi("/api/merchant/domains/" + encodeURIComponent(b.dataset.delDom), { method: "DELETE" });
+      SS.toast("Domain removed", "info");
+      loadDomains();
+      loadOverview();
+    };
+  });
+}
+
+document.getElementById("form-domain").onsubmit = async function (e) {
+  e.preventDefault();
+  var btn = document.getElementById("btn-add-dom");
+  btn.disabled = true; btn.textContent = "Submitting...";
+  try {
+    await mApi("/api/merchant/domains", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: document.getElementById("dom-url").value.trim() })
+    });
+    document.getElementById("dom-url").value = "";
+    SS.toast("Domain submitted for Admin approval", "success");
+    loadDomains();
+    loadOverview();
+  } catch (ex) { SS.toast(ex.message, "error"); }
+  btn.disabled = false; btn.textContent = "Submit for Admin Approval";
+};
+
+async function loadPaymentPages() {
+  var pages = await mApi("/api/merchant/payment-pages");
+  var rows = pages.map(function (p) {
+    var url = window.location.origin + "/p/" + p.slug;
+    return '<tr>' +
+      '<td><strong>' + SS.esc(p.title) + '</strong><div style="font-size:11.5px;color:var(--muted)">' + (p.orders_created || 0) + ' orders</div></td>' +
+      '<td><a href="' + SS.esc(url) + '" target="_blank" class="mono" style="color:var(--emerald-dark);font-weight:700">/p/' + SS.esc(p.slug) + '</a></td>' +
+      '<td>' + (p.fixed_amount ? SS.inr(p.fixed_amount) : '<span style="color:var(--muted)">Customer enters</span>') + '</td>' +
+      '<td><span class="badge badge-' + SS.esc(p.mode) + '">' + SS.esc(p.mode) + '</span></td>' +
+      '<td style="display:flex;gap:6px">' +
+        '<button type="button" class="btn btn-soft btn-sm" data-cp-url="' + SS.esc(url) + '">Copy URL</button>' +
+        '<a href="' + SS.esc(url) + '" target="_blank" class="btn btn-outline btn-sm">Open</a>' +
+        '<button type="button" class="btn btn-danger btn-sm" data-del-pp="' + SS.esc(p.slug) + '">Delete</button>' +
+      '</td>' +
+    '</tr>';
+  }).join("");
+  document.getElementById("ppages-tbody").innerHTML = rows || '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:26px">No /p/ payment pages created yet</td></tr>';
+
+  document.querySelectorAll("[data-cp-url]").forEach(function (b) { b.onclick = function () { SS.copy(b.dataset.cpUrl, "Payment Page URL"); }; });
+  document.querySelectorAll("[data-del-pp]").forEach(function (b) {
+    b.onclick = async function () {
+      await mApi("/api/merchant/payment-pages/" + encodeURIComponent(b.dataset.delPp), { method: "DELETE" });
+      SS.toast("Payment page deleted", "info");
+      loadPaymentPages();
+    };
+  });
+}
+
+document.getElementById("form-ppage").onsubmit = async function (e) {
+  e.preventDefault();
+  var btn = document.getElementById("btn-create-pp");
+  btn.disabled = true; btn.textContent = "Creating...";
+  try {
+    var amtVal = document.getElementById("pp-amt").value;
+    var r = await mApi("/api/merchant/payment-pages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        key_id: document.getElementById("pp-key").value,
+        title: document.getElementById("pp-title").value.trim(),
+        slug: document.getElementById("pp-slug").value.trim(),
+        fixed_amount: amtVal ? parseFloat(amtVal) : null,
+        description: document.getElementById("pp-desc").value.trim()
+      })
+    });
+    document.getElementById("pp-title").value = "";
+    document.getElementById("pp-slug").value = "";
+    document.getElementById("pp-amt").value = "";
+    document.getElementById("pp-desc").value = "";
+    SS.toast("Payment Page live at " + r.public_path, "success");
+    loadPaymentPages();
+    loadOverview();
+  } catch (ex) { SS.toast(ex.message, "error"); }
+  btn.disabled = false; btn.textContent = "Create /p/ Payment Page";
+};
+
+document.getElementById("form-plink").onsubmit = async function (e) {
+  e.preventDefault();
+  if (!cachedKeys.length) { SS.toast("Generate an API key first", "warn"); return; }
+  var keyId = document.getElementById("pp-key").value || cachedKeys[0].key_id;
+  try {
+    var r = await mApi("/api/merchant/payment-links", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        key_id: keyId,
+        amount: parseFloat(document.getElementById("pl-amt").value),
+        note: "Direct Payment Link",
+        customer_email: document.getElementById("pl-email").value.trim()
+      })
+    });
+    var full = window.location.origin + r.payment_url;
+    document.getElementById("plink-output").innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:var(--emerald-soft);border:1px solid var(--emerald-border)">' +
+        '<code class="mono" style="font-size:12.5px;word-break:break-all">' + SS.esc(full) + '</code>' +
+        '<div style="display:flex;gap:6px;flex-shrink:0"><button type="button" class="btn btn-emerald btn-sm" id="cp-ql">Copy</button><a href="' + SS.esc(full) + '" target="_blank" class="btn btn-dark btn-sm">Open</a></div>' +
+      '</div>';
+    document.getElementById("cp-ql").onclick = function () { SS.copy(full, "Payment Link"); };
+    loadOrders();
+  } catch (ex) { SS.toast(ex.message, "error"); }
+};
+
+async function loadNotifications() {
+  var d = await mApi("/api/merchant/notifications");
+  updateUnreadBadges(d.unread_count || 0);
+  var html = (d.items || []).map(function (n) {
+    var metaHTML = (n.meta || []).map(function (m) { return '<span>' + SS.esc(m[0]) + ': ' + SS.esc(m[1]) + '</span>'; }).join("");
+    var badge = !n.read ? '<span class="unread-tag"><i></i>New</span>' : '';
+    return '<div class="notif-item ' + (!n.read ? 'unread' : '') + '">' +
+      '<div class="notif-top">' +
+        '<div class="notif-title-wrap"><h4>' + SS.esc(n.title) + '</h4>' + badge + '</div>' +
+        '<span style="font-size:11.5px;color:var(--muted)">' + SS.fmtDate(n.created_at) + '</span>' +
+      '</div>' +
+      '<p style="font-size:13.5px;color:var(--ink-2);line-height:1.55">' + SS.esc(n.message) + '</p>' +
+      (metaHTML ? '<div class="notif-meta">' + metaHTML + '</div>' : '') +
+    '</div>';
+  }).join("");
+  document.getElementById("notif-list").innerHTML = html || '<div class="card" style="text-align:center;color:var(--muted)">No notifications yet</div>';
+}
+
+document.getElementById("btn-mark-all-read").onclick = async function () {
+  await mApi("/api/merchant/notifications/read", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ all: true })
+  });
+  SS.toast("All notifications marked as read", "success");
+  loadNotifications();
+};
+
+function openCreateKeyModal() {
+  var canLive = currentUser && currentUser.live_unlocked;
+  var approvedList = cachedDomains.filter(function (d) { return d.status === "APPROVED"; }).map(function (d) { return d.domain; });
+  SS.modal({
+    title: "Generate New API Key Pair",
+    subtitle: canLive ? "Live mode is active for your approved domains & Telegram bots." : "Test keys work right away; Live keys unlock once Admin approves your domain or account.",
+    html:
+      '<div class="field"><label>Environment Mode</label><select id="nk-mode" class="input">' +
+        '<option value="test">Test Mode (ss_test_) — Sandbox Simulation</option>' +
+        '<option value="live" ' + (canLive ? 'selected' : 'disabled') + '>Live Mode (ss_live_)' + (canLive ? '' : ' [Requires Admin Approval]') + '</option>' +
+      '</select></div>' +
+      '<div class="field"><label>Website / Bot Name</label><input id="nk-name" class="input" value="' + SS.esc(currentUser ? currentUser.business_name : "") + '"></div>' +
+      '<div class="field"><label>Authorized Domains <span>(comma separated, optional for Telegram Bot only)</span></label>' +
+        '<input id="nk-doms" class="input" value="' + SS.esc(approvedList.length ? approvedList.join(", ") : "localhost") + '">' +
+        '<div class="hint">Approved domains: ' + (approvedList.length ? SS.esc(approvedList.join(", ")) : "None approved yet") + '</div></div>' +
+      '<label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:14px;cursor:pointer">' +
+        '<input type="checkbox" id="nk-tg" checked style="width:16px;height:16px;accent-color:var(--emerald)"> Allow Telegram Bot / Server API calls' +
+      '</label>' +
+      '<div class="field"><label>Webhook URL <span>(optional)</span></label><input id="nk-hook" class="input" placeholder="https://mywebsite.in/api/webhook"></div>' +
+      '<div class="field"><label>Per-Order Amount Limit (₹)</label><input id="nk-lim" class="input" type="number" value="10000"></div>' +
+      '<p id="nk-err" class="err-text"></p>' +
+      '<div class="ui-modal-actions"><button type="button" class="btn btn-emerald" id="nk-create">Generate Key &amp; Secret</button></div>',
+    onMount: function (ctrl) {
+      ctrl.body.querySelector("#nk-create").onclick = async function () {
+        var err = ctrl.body.querySelector("#nk-err");
+        err.textContent = "";
+        var doms = ctrl.body.querySelector("#nk-doms").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+        try {
+          var res = await mApi("/api/merchant/keys", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              mode: ctrl.body.querySelector("#nk-mode").value,
+              website_name: ctrl.body.querySelector("#nk-name").value.trim(),
+              allowed_domains: doms,
+              allow_telegram_bot: ctrl.body.querySelector("#nk-tg").checked,
+              webhook_url: ctrl.body.querySelector("#nk-hook").value.trim(),
+              amount_limit: parseFloat(ctrl.body.querySelector("#nk-lim").value) || 10000
+            })
+          });
+          ctrl.close();
+          await loadKeys();
+          await loadOverview();
+          showKeySecretModal(res, "New API Key Generated");
+        } catch (ex) { err.textContent = ex.message; }
+      };
+    }
+  });
+}
+
+function openEditKeyModal(k) {
+  SS.modal({
+    title: "Configure Key · " + k.website_name,
+    subtitle: k.key_id,
+    html:
+      '<div class="field"><label>Website / Bot Name</label><input id="ek-name" class="input" value="' + SS.esc(k.website_name) + '"></div>' +
+      '<div class="field"><label>Authorized Domains (comma separated)</label><input id="ek-doms" class="input" value="' + SS.esc((k.allowed_domains || []).join(", ")) + '"></div>' +
+      '<label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:14px;cursor:pointer">' +
+        '<input type="checkbox" id="ek-tg" ' + (k.allow_telegram_bot !== false ? 'checked' : '') + ' style="width:16px;height:16px;accent-color:var(--emerald)"> Allow Telegram Bot / Server API calls' +
+      '</label>' +
+      '<div class="field"><label>Webhook URL</label><input id="ek-hook" class="input" value="' + SS.esc(k.webhook_url || "") + '"></div>' +
+      '<div class="field"><label>Max Order Amount (₹)</label><input id="ek-lim" class="input" type="number" value="' + k.amount_limit + '"></div>' +
+      '<div class="field"><label>Key Status</label><select id="ek-act" class="input"><option value="1" ' + (k.active ? 'selected' : '') + '>Active</option><option value="0" ' + (!k.active ? 'selected' : '') + '>Disabled</option></select></div>' +
+      '<p id="ek-err" class="err-text"></p>' +
+      '<div class="ui-modal-actions" style="justify-content:space-between">' +
+        '<button type="button" class="btn btn-outline" id="ek-rot">Rotate Secret</button>' +
+        '<button type="button" class="btn btn-emerald" id="ek-save">Save Changes</button>' +
+      '</div>',
+    onMount: function (ctrl) {
+      ctrl.body.querySelector("#ek-save").onclick = async function () {
+        var err = ctrl.body.querySelector("#ek-err");
+        err.textContent = "";
+        try {
+          await mApi("/api/merchant/keys/" + encodeURIComponent(k.key_id), {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              website_name: ctrl.body.querySelector("#ek-name").value.trim(),
+              allowed_domains: ctrl.body.querySelector("#ek-doms").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean),
+              allow_telegram_bot: ctrl.body.querySelector("#ek-tg").checked,
+              webhook_url: ctrl.body.querySelector("#ek-hook").value.trim(),
+              amount_limit: parseFloat(ctrl.body.querySelector("#ek-lim").value),
+              active: ctrl.body.querySelector("#ek-act").value === "1"
+            })
+          });
+          ctrl.close();
+          SS.toast("Key configuration updated", "success");
+          loadKeys();
+        } catch (ex) { err.textContent = ex.message; }
+      };
+      ctrl.body.querySelector("#ek-rot").onclick = async function () {
+        ctrl.close();
+        var ok = await SS.confirm({
+          title: "Rotate Key Secret?",
+          message: "Your old Key Secret for " + k.key_id + " will stop working immediately.",
+          okText: "Rotate Secret",
+          danger: true
+        });
+        if (!ok) return;
+        var res = await mApi("/api/merchant/keys/" + encodeURIComponent(k.key_id), {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ regenerate_secret: true })
+        });
+        showKeySecretModal({ key_id: k.key_id, key_secret: res.key_secret, mode: k.mode }, "Rotated Key Secret");
+      };
+    }
+  });
+}
+
+function openEmbedSnippetModal(k) {
+  var code =
+    '<script src="' + window.location.origin + '/sdk/checkout.js"><\/script>\n' +
+    '<button id="pay-btn">Pay Now</button>\n' +
+    '<script>\n' +
+    '  document.getElementById("pay-btn").onclick = function () {\n' +
+    '    new SecureSankalp({\n' +
+    '      key: "' + k.key_id + '",\n' +
+    '      amount: 499,\n' +
+    '      note: "Payment to ' + k.website_name + '",\n' +
+    '      onSuccess: function (res) {\n' +
+    '        document.body.insertAdjacentHTML("afterbegin",\n' +
+    '          "<div>Payment Verified! UTR: " + res.utr + "</div>");\n' +
+    '      }\n' +
+    '    }).open();\n' +
+    '  };\n' +
+    '<\/script>';
+
+  SS.modal({
+    title: "Website Popup Integration · " + k.website_name,
+    subtitle: "Authorized Domains: " + ((k.allowed_domains || []).join(", ") || "Telegram Bot / Server"),
+    maxWidth: "560px",
+    html:
+      '<pre style="background:#141816;color:#e5ebe7;padding:16px;border-radius:13px;font-size:12px;overflow-x:auto;font-family:var(--mono);line-height:1.65" id="emb-pre"></pre>' +
+      '<div class="ui-modal-actions"><button type="button" class="btn btn-emerald" id="emb-cp">Copy HTML Code</button></div>',
+    onMount: function (ctrl) {
+      ctrl.body.querySelector("#emb-pre").textContent = code;
+      ctrl.body.querySelector("#emb-cp").onclick = function () { SS.copy(code, "Embed code"); };
+    }
+  });
+}
+
+document.getElementById("btn-delete-account").onclick = function () {
+  var needsPw = currentUser && currentUser.auth_provider !== "google";
+  SS.modal({
+    title: "Schedule 30-Day Encrypted Account Deletion",
+    subtitle: "Your data will be encrypted and permanently erased if you do not sign back in within 30 days.",
+    html:
+      (needsPw ? '<div class="field"><label>Confirm Your Password</label><input id="del-pw" class="input" type="password" placeholder="Enter your password"></div>' : '') +
+      '<div class="field"><label>Type <code>DELETE MY ACCOUNT</code> to confirm</label><input id="del-phrase" class="input mono" placeholder="DELETE MY ACCOUNT"></div>' +
+      '<p id="del-err" class="err-text"></p>' +
+      '<div class="ui-modal-actions"><button type="button" class="btn btn-danger" id="del-go">Encrypt &amp; Delete Account</button></div>',
+    onMount: function (ctrl) {
+      ctrl.body.querySelector("#del-go").onclick = async function () {
+        var err = ctrl.body.querySelector("#del-err");
+        err.textContent = "";
+        try {
+          await mApi("/api/merchant/account/delete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              password: needsPw ? ctrl.body.querySelector("#del-pw").value : "",
+              confirm_phrase: ctrl.body.querySelector("#del-phrase").value
+            })
+          });
+          localStorage.removeItem("ss_user_token");
+          localStorage.removeItem("ss_user_name");
+          window.location.replace("/login");
+        } catch (ex) { err.textContent = ex.message; }
+      };
+    }
+  });
+};
+
+document.getElementById("btn-top-newkey").onclick = async function () { await loadDomains(); openCreateKeyModal(); };
+document.getElementById("btn-new-key-2").onclick = async function () { await loadDomains(); openCreateKeyModal(); };
+document.getElementById("btn-refresh-orders").onclick = loadOrders;
+document.getElementById("f-mode").onchange = loadOrders;
+document.getElementById("f-status").onchange = loadOrders;
+document.getElementById("f-q").oninput = function () { clearTimeout(window._qT); window._qT = setTimeout(loadOrders, 260); };
+
+document.getElementById("btn-export-csv").onclick = function () {
+  if (!cachedOrders.length) { SS.toast("No orders to export", "warn"); return; }
+  var cols = ["order_ref", "mode", "website", "source_domain", "unique_amount", "status", "utr", "payer", "customer_email", "customer_phone", "created_at", "paid_at"];
+  var lines = [cols.join(",")].concat(cachedOrders.map(function (o) {
+    return cols.map(function (c) { return '"' + String(o[c] == null ? "" : o[c]).replace(/"/g, '""') + '"'; }).join(",");
+  }));
+  var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "securesankalp-orders.csv";
+  a.click();
+  SS.toast("CSV exported", "success");
+};
+
+(async function boot() {
+  try {
+    await loadOverview();
+  } catch (e) {
+    return;
+  }
+  await Promise.all([loadOrders(), loadKeys(), loadDomains(), loadPaymentPages()]);
+
+  var q = new URLSearchParams(window.location.search);
+  if (q.get("email_verified") === "1") {
+    SS.toast("Your email address is now verified!", "success");
+    history.replaceState(null, "", "/dashboard");
+  }
+  if (window.location.hash === "#docs") {
+    switchPane("docs");
+  }
+  setInterval(function () { loadOverview(); }, 18000);
+})();
+</script>
+</body>
+</html>

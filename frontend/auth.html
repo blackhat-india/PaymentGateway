@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In or Create Account — SecureSankalp</title>
+<script>
+if (localStorage.getItem("ss_user_token") && window.location.search.indexOf("google_handoff=") === -1) {
+  window.location.replace("/dashboard");
+}
+</script>
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+body { background: var(--surface); }
+.auth-wrap {
+  max-width: 960px;
+  margin: 46px auto 24px;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 32px;
+  align-items: center;
+}
+.auth-pitch {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 32px;
+}
+.auth-pitch h1 { font-size: 28px; letter-spacing: -0.9px; line-height: 1.2; margin: 14px 0 10px; }
+.auth-pitch p { color: var(--muted); font-size: 14.3px; line-height: 1.65; }
+.pitch-steps { margin-top: 22px; display: grid; gap: 12px; }
+.pitch-step {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 13px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.pitch-step b.n {
+  width: 25px;
+  height: 25px;
+  border-radius: 8px;
+  background: var(--emerald);
+  color: #ffffff;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-family: var(--mono);
+}
+.pitch-step h4 { font-size: 13.8px; margin-bottom: 2px; }
+.pitch-step span { font-size: 12.4px; color: var(--muted); display: block; }
+
+.auth-card {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 30px;
+  box-shadow: var(--shadow);
+}
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--surface);
+  padding: 5px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+.auth-tab {
+  padding: 10px 14px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.auth-tab.active { background: #ffffff; color: var(--ink); box-shadow: var(--shadow-sm); }
+
+.google-btn {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: #ffffff;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+.google-btn:hover { background: var(--surface); border-color: var(--line-strong); }
+.google-btn:active { transform: translateY(1px); }
+.last-used-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--emerald-soft);
+  color: var(--emerald-dark);
+  border: 1px solid #b5e4c8;
+  line-height: 1.5;
+}
+
+.or-sep {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+.or-sep::before, .or-sep::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+.otp-panel { display: none; text-align: center; animation: fadeUp 0.3s ease both; }
+.otp-panel.show { display: block; }
+.otp-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+
+.otp-boxes {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 22px 0 16px;
+}
+.otp-digit {
+  width: 42px;
+  height: 46px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 800;
+  font-family: var(--mono);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  transition: transform 0.18s cubic-bezier(0.2, 1.3, 0.3, 1), border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.otp-digit:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 3px rgba(12, 140, 82, 0.16);
+  transform: translateY(-2px);
+}
+.otp-digit.filled {
+  background: #ffffff;
+  border-color: var(--emerald);
+  color: var(--emerald-dark);
+  animation: otpPop 0.24s cubic-bezier(0.25, 1.5, 0.4, 1);
+}
+.otp-boxes.validating .otp-digit {
+  border-color: var(--emerald);
+  background: var(--emerald-soft);
+  animation: otpWave 0.85s ease-in-out infinite;
+}
+.otp-boxes.validating .otp-digit:nth-child(2) { animation-delay: 0.08s; }
+.otp-boxes.validating .otp-digit:nth-child(3) { animation-delay: 0.16s; }
+.otp-boxes.validating .otp-digit:nth-child(4) { animation-delay: 0.24s; }
+.otp-boxes.validating .otp-digit:nth-child(5) { animation-delay: 0.32s; }
+.otp-boxes.validating .otp-digit:nth-child(6) { animation-delay: 0.40s; }
+
+.otp-boxes.verified .otp-digit {
+  background: var(--emerald);
+  border-color: var(--emerald);
+  color: #ffffff;
+  transform: scale(1.04);
+}
+.otp-boxes.shake { animation: otpShake 0.4s ease; }
+.otp-boxes.shake .otp-digit { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+
+@keyframes otpPop {
+  0% { transform: scale(0.86); }
+  70% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+@keyframes otpWave {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes otpShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+.val-status {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 7px 15px;
+  border-radius: 99px;
+  font-size: 12.8px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.val-status.show { opacity: 1; transform: translateY(0); }
+.val-status.checking { background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); }
+.val-status.ok { background: var(--emerald-soft); border: 1px solid var(--emerald-border); color: var(--emerald-dark); }
+.val-status.fail { background: var(--red-soft); border: 1px solid #f5c2c2; color: var(--red); }
+.val-spin {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #cfd6d1;
+  border-top-color: var(--emerald);
+  animation: spinMini 0.65s linear infinite;
+}
+@keyframes spinMini { to { transform: rotate(360deg); } }
+
+.otp-notice {
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  margin-bottom: 10px;
+  background: var(--emerald-soft);
+  border: 1px solid var(--emerald-border);
+  color: var(--ink);
+}
+.otp-notice.warn { background: var(--amber-soft); border-color: #f3d5ae; color: #7c4003; }
+
+@media (max-width: 860px) {
+  .auth-wrap { grid-template-columns: 1fr; margin-top: 22px; }
+  .auth-pitch { order: 2; }
+  .otp-digit { width: 39px; height: 44px; font-size: 17px; }
+}
+</style>
+</head>
+<body>
+<nav class="topnav" id="site-nav"></nav>
+
+<main class="auth-wrap">
+  <aside class="auth-pitch fade-up">
+    <span class="badge badge-VERIFIED">Instant Onboarding · No Paperwork</span>
+    <h1>Create your account in 15 seconds. Integrate Websites &amp; Telegram Bots.</h1>
+    <p>Sign up with Google in one click or verify with Email + Password + OTP. Complete your basic business details inside the console — zero PAN upload required.</p>
+
+    <div class="pitch-steps">
+      <div class="pitch-step">
+        <b class="n">1</b>
+        <div>
+          <h4>1-Click Google OAuth or Email OTP</h4>
+          <span>Google accounts enter the console immediately and receive a verification link. Email accounts verify via a 6-digit OTP.</span>
+        </div>
+      </div>
+      <div class="pitch-step">
+        <b class="n">2</b>
+        <div>
+          <h4>Quick Profile Setup Inside Console</h4>
+          <span>Add your Name, Mobile, Business Name, and Website Domain (or Telegram Bot) after logging in.</span>
+        </div>
+      </div>
+      <div class="pitch-step">
+        <b class="n">3</b>
+        <div>
+          <h4>Auto Bank Detection + UTR Match</h4>
+          <span>Accept UPI on authorized websites and Telegram bots with automatic email detection or instant UTR + Amount verification.</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <section class="auth-card fade-up" style="animation-delay:0.06s">
+    <div id="auth-forms-box">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab" id="tab-login">Sign In</button>
+        <button type="button" class="auth-tab" id="tab-register">Create Account</button>
+      </div>
+
+      <button type="button" class="google-btn" id="btn-google">
+        <svg width="19" height="19" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+        </svg>
+        <span id="google-btn-txt">Continue with Google</span>
+        <span class="last-used-pill" id="last-used-google" style="display:none">Last used</span>
+      </button>
+      <p id="google-err" class="err-text" style="margin-top:8px;margin-bottom:0;text-align:center"></p>
+
+      <div class="or-sep"><span>or use email &amp; password</span></div>
+
+      <form id="form-login" style="display:none">
+        <div class="field">
+          <label style="display:flex;align-items:center;justify-content:space-between">
+            <span>Email Address</span>
+            <span class="last-used-pill" id="last-used-email" style="display:none">Last used</span>
+          </label>
+          <input id="l-email" class="input" type="email" placeholder="you@business.com" required>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input id="l-pass" class="input" type="password" placeholder="Enter your password" required>
+        </div>
+        <p id="l-err" class="err-text"></p>
+        <button type="submit" class="btn btn-emerald btn-block btn-lg" id="btn-login">Continue with OTP &rarr;</button>
+      </form>
+
+      <form id="form-register" style="display:none">
+        <div class="field">
+          <label>Email Address</label>
+          <input id="r-email" class="input" type="email" placeholder="you@business.com" required>
+        </div>
+        <div class="field">
+          <label>Create Password</label>
+          <input id="r-pass" class="input" type="password" minlength="6" placeholder="At least 6 characters" required>
+        </div>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px">We'll send a 6-digit OTP to verify your email. Business &amp; domain details are set inside the dashboard.</p>
+        <p id="r-err" class="err-text"></p>
+        <button type="submit" class="btn btn-emerald btn-block btn-lg" id="btn-register">Create Account with OTP &rarr;</button>
+      </form>
+    </div>
+
+    <div class="otp-panel" id="otp-panel">
+      <div class="otp-top-row">
+        <button type="button" class="btn btn-outline btn-sm" id="btn-otp-back">&larr; Back</button>
+        <span class="badge badge-VERIFIED">Email OTP 2FA</span>
+      </div>
+
+      <h2 style="font-size:21px;margin:6px 0 5px" id="otp-heading">Enter Verification Code</h2>
+      <p style="font-size:13.5px;color:var(--muted)" id="otp-sub">Sent to your email</p>
+
+      <div id="otp-extra-notice" style="margin-top:12px"></div>
+
+      <form id="form-otp">
+        <div class="otp-boxes" id="otp-boxes">
+          <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code">
+          <input class="otp-digit" type="text" inputmode="numeric" maxlength="1">
+          <input class="otp-digit" type="text" inputmode="numeric" maxlength="1">
+          <input class="otp-digit" type="text" inputmode="numeric" maxlength="1">
+          <input class="otp-digit" type="text" inputmode="numeric" maxlength="1">
+          <input class="otp-digit" type="text" inputmode="numeric" maxlength="1">
+        </div>
+
+        <div class="val-status" id="val-status"></div>
+
+        <button type="submit" class="btn btn-emerald btn-block" id="btn-otp-verify">Verify &amp; Enter Console</button>
+      </form>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:12.8px;color:var(--muted)">
+        <span>Didn't get the code?</span>
+        <button type="button" class="btn btn-soft btn-sm" id="btn-otp-resend">Resend OTP</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer" id="site-footer"></footer>
+
+<script src="/assets/ui.js"></script>
+<script src="/assets/footer.js"></script>
+<script>
+SS.renderNav("site-nav", "");
+
+var googleEnabled = false;
+var activeChallenge = null;
+var resendTimer = null;
+var isVerifyingOtp = false;
+
+var tabLogin = document.getElementById("tab-login");
+var tabReg = document.getElementById("tab-register");
+var fLogin = document.getElementById("form-login");
+var fReg = document.getElementById("form-register");
+
+function switchMode(mode) {
+  var isReg = mode === "register";
+  tabLogin.classList.toggle("active", !isReg);
+  tabReg.classList.toggle("active", isReg);
+  fLogin.style.display = isReg ? "none" : "block";
+  fReg.style.display = isReg ? "block" : "none";
+}
+
+tabLogin.onclick = function () { switchMode("login"); history.replaceState(null, "", "/login"); };
+tabReg.onclick = function () { switchMode("register"); history.replaceState(null, "", "/register"); };
+switchMode(window.location.pathname.indexOf("register") !== -1 ? "register" : "login");
+
+(async function checkGoogleAndHandoff() {
+  try {
+    var gs = await fetch("/api/auth/google/status").then(function (r) { return r.json(); });
+    googleEnabled = !!gs.enabled;
+  } catch (e) {}
+
+  var lastAuth = localStorage.getItem("ss_last_auth_method");
+  if (lastAuth === "google") {
+    document.getElementById("last-used-google").style.display = "inline-flex";
+  } else if (lastAuth === "email") {
+    document.getElementById("last-used-email").style.display = "inline-flex";
+  }
+
+  var q = new URLSearchParams(window.location.search);
+  var gErr = q.get("google_error");
+  if (gErr) {
+    var gMsg = gErr === "password_account"
+      ? "This email uses Email + Password + OTP Sign-In. Please sign in with your password below instead of Google."
+      : "Google Sign-In: " + gErr.replace(/_/g, " ");
+    document.getElementById("google-err").textContent = gMsg;
+    SS.toast(gMsg, "warn");
+  }
+  var handoff = q.get("google_handoff");
+  if (handoff) {
+    try {
+      var hd = await fetch("/api/auth/google/handoff/" + encodeURIComponent(handoff)).then(function (r) { return r.json(); });
+      if (hd.kind === "session") {
+        localStorage.setItem("ss_user_token", hd.token);
+        localStorage.setItem("ss_user_name", hd.user.full_name || hd.user.email.split("@")[0]);
+        localStorage.setItem("ss_last_auth_method", "google");
+        window.location.replace("/dashboard");
+      }
+    } catch (e) {}
+  }
+})();
+
+document.getElementById("btn-google").onclick = function () {
+  if (googleEnabled) {
+    window.location.href = "/api/auth/google/start";
+    return;
+  }
+  SS.modal({
+    title: "Configure Google OAuth Credentials",
+    subtitle: "Add your Google Cloud OAuth Client ID & Secret in backend/.env",
+    html:
+      '<p style="font-size:13.8px;color:var(--ink-2);line-height:1.6;margin-bottom:12px">Paste your Google OAuth credentials in <code>backend/.env</code> and restart the server:</p>' +
+      '<pre style="background:#141816;color:#e5ebe7;padding:13px;border-radius:11px;font-size:12px;font-family:var(--mono);overflow-x:auto">GOOGLE_CLIENT_ID=your_client_id.apps.googleusercontent.com\nGOOGLE_CLIENT_SECRET=your_client_secret</pre>' +
+      '<p style="font-size:12.5px;color:var(--muted);margin-top:10px">Redirect URI: <code class="mono">' + SS.esc(window.location.origin + "/api/auth/google/callback") + '</code></p>',
+  });
+};
+
+var otpBoxesWrap = document.getElementById("otp-boxes");
+var otpDigits = Array.from(document.querySelectorAll(".otp-digit"));
+var valStatus = document.getElementById("val-status");
+
+function setValStatus(kind, html) {
+  if (!kind) {
+    valStatus.className = "val-status";
+    valStatus.innerHTML = "";
+    return;
+  }
+  valStatus.className = "val-status show " + kind;
+  valStatus.innerHTML = html;
+}
+
+function checkAutoSubmitOtp() {
+  var code = otpDigits.map(function (d) { return d.value; }).join("");
+  if (code.length === 6 && !isVerifyingOtp) {
+    submitOtpVerification(code);
+  }
+}
+
+otpDigits.forEach(function (inp, idx) {
+  inp.addEventListener("input", function (e) {
+    var val = e.target.value.replace(/\D/g, "");
+    e.target.value = val.slice(-1);
+    inp.classList.toggle("filled", !!e.target.value);
+    otpBoxesWrap.classList.remove("shake");
+    if (e.target.value && idx < 5) {
+      otpDigits[idx + 1].focus();
+    }
+    checkAutoSubmitOtp();
+  });
+  inp.addEventListener("keydown", function (e) {
+    if (e.key === "Backspace" && !inp.value && idx > 0) {
+      otpDigits[idx - 1].value = "";
+      otpDigits[idx - 1].classList.remove("filled");
+      otpDigits[idx - 1].focus();
+    }
+  });
+  inp.addEventListener("paste", function (e) {
+    var txt = ((e.clipboardData || window.clipboardData).getData("text") || "").replace(/\D/g, "").slice(0, 6);
+    if (txt.length > 1) {
+      e.preventDefault();
+      for (var k = 0; k < 6; k++) {
+        otpDigits[k].value = txt[k] || "";
+        otpDigits[k].classList.toggle("filled", !!otpDigits[k].value);
+      }
+      otpDigits[Math.min(5, txt.length - 1)].focus();
+      checkAutoSubmitOtp();
+    }
+  });
+});
+
+function openOtpScreen(kind, resp) {
+  activeChallenge = { kind: kind, id: resp.challenge_id };
+  isVerifyingOtp = false;
+  document.getElementById("auth-forms-box").style.display = "none";
+  document.getElementById("otp-panel").classList.add("show");
+  otpBoxesWrap.className = "otp-boxes";
+  setValStatus("", "");
+  otpDigits.forEach(function (d) { d.value = ""; d.classList.remove("filled"); d.disabled = false; });
+  setTimeout(function () { otpDigits[0].focus(); }, 60);
+
+  document.getElementById("otp-heading").textContent = kind === "register" ? "Confirm Your Email" : "Sign-In Security Code";
+  document.getElementById("otp-sub").innerHTML = "6-digit code sent to <strong>" + SS.esc(resp.email_masked) + "</strong>";
+
+  var extra = [];
+  if (resp.restoring_account) {
+    extra.push('<div class="otp-notice"><strong>30-Day Encrypted Backup Found:</strong> Verifying this OTP will decrypt and restore your account.</div>');
+  }
+  if (!resp.smtp_configured || !resp.mail_sent) {
+    extra.push('<div class="otp-notice warn"><strong>Dev Note:</strong> Set <code>SMTP_PASSWORD</code> for <code>' + SS.esc(resp.sender_email) + '</code> in <code>backend/.env</code>. Check server terminal for OTP preview.</div>');
+  }
+  document.getElementById("otp-extra-notice").innerHTML = extra.join("");
+  startResendCooldown();
+}
+
+function startResendCooldown() {
+  var btn = document.getElementById("btn-otp-resend");
+  var sec = 25;
+  btn.disabled = true;
+  btn.textContent = "Resend in " + sec + "s";
+  clearInterval(resendTimer);
+  resendTimer = setInterval(function () {
+    sec--;
+    if (sec <= 0) {
+      clearInterval(resendTimer);
+      btn.disabled = false;
+      btn.textContent = "Resend OTP";
+    } else {
+      btn.textContent = "Resend in " + sec + "s";
+    }
+  }, 1000);
+}
+
+document.getElementById("btn-otp-back").onclick = function () {
+  activeChallenge = null;
+  clearInterval(resendTimer);
+  document.getElementById("otp-panel").classList.remove("show");
+  document.getElementById("auth-forms-box").style.display = "block";
+};
+
+document.getElementById("btn-otp-resend").onclick = async function () {
+  if (!activeChallenge) return;
+  try {
+    var r = await fetch("/api/auth/otp/resend", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ challenge_id: activeChallenge.id })
+    });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "Could not resend OTP");
+    SS.toast("Fresh OTP sent!", "success");
+    startResendCooldown();
+  } catch (ex) {
+    SS.toast(ex.message, "error");
+  }
+};
+
+async function submitOtpVerification(otpCode) {
+  if (!activeChallenge || isVerifyingOtp) return;
+  if (otpCode.length !== 6) {
+    setValStatus("fail", "Enter all 6 digits");
+    return;
+  }
+  isVerifyingOtp = true;
+  var btn = document.getElementById("btn-otp-verify");
+  btn.disabled = true;
+  otpBoxesWrap.classList.remove("shake");
+  otpBoxesWrap.classList.add("validating");
+  setValStatus("checking", '<span class="val-spin"></span><span>Validating security code...</span>');
+
+  var ep = activeChallenge.kind === "register" ? "/api/auth/register/verify" : "/api/auth/login/verify";
+  try {
+    var minDelay = new Promise(function (res) { setTimeout(res, 620); });
+    var reqP = fetch(ep, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ challenge_id: activeChallenge.id, otp: otpCode })
+    });
+    var results = await Promise.all([reqP, minDelay]);
+    var r = results[0];
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "Invalid OTP code");
+
+    otpBoxesWrap.classList.remove("validating");
+    otpBoxesWrap.classList.add("verified");
+    otpDigits.forEach(function (el) { el.disabled = true; });
+    setValStatus("ok", "✓ Verified! Opening your console...");
+
+    localStorage.setItem("ss_user_token", d.token);
+    localStorage.setItem("ss_user_name", d.user.full_name || d.user.email.split("@")[0]);
+    localStorage.setItem("ss_last_auth_method", "email");
+    setTimeout(function () { window.location.replace("/dashboard"); }, 480);
+  } catch (ex) {
+    otpBoxesWrap.classList.remove("validating");
+    otpBoxesWrap.classList.add("shake");
+    setValStatus("fail", SS.esc(ex.message));
+    btn.disabled = false;
+    isVerifyingOtp = false;
+    otpDigits.forEach(function (el) { el.value = ""; el.classList.remove("filled"); });
+    otpDigits[0].focus();
+  }
+}
+
+function apiErrMsg(d, fallback) {
+  if (!d) return fallback;
+  if (typeof d.detail === "string") return d.detail;
+  if (Array.isArray(d.detail) && d.detail.length) return d.detail[0].msg || fallback;
+  return fallback;
+}
+
+fLogin.onsubmit = async function (e) {
+  e.preventDefault();
+  var err = document.getElementById("l-err");
+  var btn = document.getElementById("btn-login");
+  err.textContent = "";
+  btn.disabled = true;
+  btn.textContent = "Sending OTP...";
+  try {
+    var r = await fetch("/api/auth/login/start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: document.getElementById("l-email").value.trim(),
+        password: document.getElementById("l-pass").value
+      })
+    });
+    var d = await r.json().catch(function () { return {}; });
+    if (!r.ok) throw new Error(apiErrMsg(d, "Sign in failed"));
+    openOtpScreen("login", d);
+  } catch (ex) {
+    err.textContent = ex.message;
+  }
+  btn.disabled = false;
+  btn.textContent = "Continue with OTP →";
+};
+
+fReg.onsubmit = async function (e) {
+  e.preventDefault();
+  var err = document.getElementById("r-err");
+  var btn = document.getElementById("btn-register");
+  err.textContent = "";
+  btn.disabled = true;
+  btn.textContent = "Sending OTP...";
+  try {
+    var r = await fetch("/api/auth/register/start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: document.getElementById("r-email").value.trim(),
+        password: document.getElementById("r-pass").value
+      })
+    });
+    var d = await r.json().catch(function () { return {}; });
+    if (!r.ok) throw new Error(apiErrMsg(d, "Registration failed"));
+    openOtpScreen("register", d);
+  } catch (ex) {
+    err.textContent = ex.message;
+  }
+  btn.disabled = false;
+  btn.textContent = "Create Account with OTP →";
+};
+
+document.getElementById("form-otp").onsubmit = function (e) {
+  e.preventDefault();
+  var otp = otpDigits.map(function (d) { return d.value; }).join("");
+  submitOtpVerification(otp);
+};
+</script>
+</body>
+</html>

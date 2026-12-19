@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Governance Access — SecureSankalp</title>
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.adm-gate {
+  min-height: 100vh;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.adm-gate-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 18px;
+}
+.adm-login-card {
+  width: 100%;
+  max-width: 410px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 30px;
+  box-shadow: var(--shadow-lg);
+}
+.adm-gate-foot {
+  padding: 16px 24px;
+  border-top: 1px solid var(--line);
+  background: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.health-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 13px 18px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  margin-bottom: 18px;
+  font-size: 12.5px;
+}
+.h-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 20px; }
+.kpi { background: #ffffff; border: 1px solid var(--line); border-radius: 15px; padding: 16px 18px; }
+.kpi small { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.kpi b { display: block; font-size: 22px; font-weight: 800; margin-top: 5px; letter-spacing: -0.6px; }
+.kpi b.em { color: var(--emerald); }
+.kpi b.am { color: var(--amber); }
+
+.pane { display: none; }
+.pane.active { display: block; animation: fadeUp 0.25s ease both; }
+
+.filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.filter-bar .input { width: auto; min-height: 40px; padding: 8px 12px; font-size: 13.5px; }
+.filter-bar .grow { flex: 1; min-width: 210px; }
+
+.split-2 { display: grid; grid-template-columns: 400px 1fr; gap: 20px; align-items: start; }
+.secret-reveal {
+  padding: 14px;
+  border-radius: 13px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  margin: 10px 0 14px;
+}
+.secret-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.secret-row:last-child { border-bottom: 0; }
+
+@media (max-width: 1020px) {
+  .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+  .split-2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .kpi-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="adm-gate" id="admin-gate">
+  <div class="adm-gate-center">
+    <div class="adm-login-card fade-up">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+        <span class="brand-link" id="gate-brand"></span>
+        <span class="badge badge-VERIFIED">Restricted</span>
+      </div>
+      <h2 style="font-size:21px;margin-bottom:4px">Administrator Access</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:18px">Authorized governance personnel only. All login attempts are rate-limited.</p>
+      <form id="form-admin-login">
+        <div class="field">
+          <label>Admin Email <span>(optional for Master)</span></label>
+          <input id="adm-email" class="input" type="email" placeholder="admin@organization.in" autocomplete="username">
+        </div>
+        <div class="field">
+          <label>Security Password</label>
+          <input id="adm-pass" class="input" type="password" placeholder="••••••••••••" autocomplete="current-password" required>
+        </div>
+        <p id="adm-err" class="err-text"></p>
+        <button type="submit" class="btn btn-dark btn-block btn-lg" id="btn-adm-submit">Authenticate &rarr;</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="adm-gate-foot">
+    <span>&copy; SecureSankalp Governance Console</span>
+    <span>Developed by <strong>Nitish Sharma</strong> · Powered By <strong>#TEAMENTHEM</strong></span>
+  </footer>
+</div>
+
+<div class="app-shell" id="admin-shell" style="display:none">
+  <div class="sb-backdrop" id="adm-backdrop"></div>
+
+  <aside class="app-sidebar">
+    <div class="sb-head">
+      <span class="brand-link" id="adm-brand"></span>
+    </div>
+
+    <div class="sb-profile">
+      <strong id="adm-me-name">Super Admin</strong>
+      <small id="adm-me-email">—</small>
+      <div style="margin-top:7px"><span class="badge badge-VERIFIED" id="adm-me-role">SUPER_ADMIN</span></div>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="sb-sec-lbl">Governance</div>
+      <button type="button" class="sb-item active" data-pane="overview" data-title="Platform Overview &amp; Websites">
+        <span class="sb-item-left"><i class="sb-ic">⊞</i><span>Overview</span></span>
+      </button>
+      <button type="button" class="sb-item" data-pane="merchants" data-title="Merchants &amp; Live Access">
+        <span class="sb-item-left"><i class="sb-ic">✓</i><span>Merchants</span></span>
+        <span class="sb-pill warn" id="sb-usr-cnt" style="display:none">0</span>
+      </button>
+      <button type="button" class="sb-item" data-pane="domains" data-title="Website Domain Approvals">
+        <span class="sb-item-left"><i class="sb-ic">⊕</i><span>Domain Approvals</span></span>
+        <span class="sb-pill warn" id="sb-dom-cnt" style="display:none">0</span>
+      </button>
+      <button type="button" class="sb-item" data-pane="radar" data-title="Live Key &amp; Website Detection Radar">
+        <span class="sb-item-left"><i class="sb-ic">◈</i><span>Key Usage Radar</span></span>
+      </button>
+
+      <div class="sb-sec-lbl">Operations</div>
+      <button type="button" class="sb-item" data-pane="orders" data-title="All Platform Transactions">
+        <span class="sb-item-left"><i class="sb-ic">⇄</i><span>All Transactions</span></span>
+      </button>
+      <button type="button" class="sb-item" data-pane="broadcast" data-title="Merchant Messaging &amp; Broadcasts">
+        <span class="sb-item-left"><i class="sb-ic">✉</i><span>Send Alerts / Broadcast</span></span>
+      </button>
+      <button type="button" class="sb-item" data-pane="keys" data-title="All API Keys">
+        <span class="sb-item-left"><i class="sb-ic">⚿</i><span>All API Keys</span></span>
+      </button>
+
+      <div class="sb-sec-lbl">Administration</div>
+      <button type="button" class="sb-item" data-pane="team" data-title="Administrator Team Management">
+        <span class="sb-item-left"><i class="sb-ic">★</i><span>Manage Admins</span></span>
+      </button>
+      <button type="button" class="sb-item" data-pane="settings" data-title="System Settings &amp; 30-Day Vault">
+        <span class="sb-item-left"><i class="sb-ic">⚙</i><span>Settings &amp; Vault</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <button type="button" class="btn btn-outline btn-sm btn-block" style="background:#1a201d;color:#e6ece8;border-color:#2b3530" id="btn-adm-logout">Lock Session</button>
+      <div class="sb-credit">Powered By #TEAMENTHEM · Nitish Sharma</div>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="app-topbar">
+      <div class="topbar-left">
+        <button type="button" class="slider-toggle" id="btn-adm-slider" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="topbar-title" id="adm-top-title">Platform Overview &amp; Websites</div>
+      </div>
+      <div class="topbar-right">
+        <button type="button" class="btn btn-emerald btn-sm" id="btn-sync-imap">Sync Bank Emails</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-test-smtp">Test Outgoing Mail</button>
+      </div>
+    </header>
+
+    <main class="app-content">
+      <div class="health-strip" id="health-strip"></div>
+
+      <section class="pane active" id="pane-overview">
+        <div class="kpi-grid" id="adm-kpis"></div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--line)">
+            <h3 style="font-size:16px">Revenue &amp; Order Volume Across Connected Websites &amp; Bots</h3>
+          </div>
+          <div class="table-wrap" style="border:0;border-radius:0">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Website / Bot</th>
+                  <th>Source Domain</th>
+                  <th>Total Orders</th>
+                  <th>Paid Orders</th>
+                  <th>Live Revenue</th>
+                  <th>Test Volume</th>
+                </tr>
+              </thead>
+              <tbody id="adm-sites-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-merchants">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Merchant &amp; Business</th>
+                <th>Email &amp; Mobile</th>
+                <th>Domains</th>
+                <th>Live Access</th>
+                <th>Account</th>
+                <th>Orders / Live Rev</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-domains">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Domain &amp; URL</th>
+                <th>Merchant</th>
+                <th>Status</th>
+                <th>Note</th>
+                <th>Submitted</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adm-domains-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-radar">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>API Key</th>
+                <th>Owner / Channel</th>
+                <th>Detected Domain / Channel</th>
+                <th>Status</th>
+                <th>Hits / Blocked</th>
+                <th>Last IP</th>
+                <th>Last Seen</th>
+              </tr>
+            </thead>
+            <tbody id="adm-radar-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-orders">
+        <div class="filter-bar">
+          <input id="ao-q" class="input grow" placeholder="Search Order ID, website, UTR, payer, email...">
+          <select id="ao-mode" class="input">
+            <option value="">All Modes</option>
+            <option value="live">Live Only</option>
+            <option value="test">Test Only</option>
+          </select>
+          <select id="ao-status" class="input">
+            <option value="">All Status</option>
+            <option value="PAID">PAID</option>
+            <option value="PENDING">PENDING</option>
+            <option value="EXPIRED">EXPIRED</option>
+            <option value="REFUNDED">REFUNDED</option>
+            <option value="CANCELLED">CANCELLED</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-ao-refresh">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order Ref</th>
+                <th>Channel &amp; Domain</th>
+                <th>Merchant</th>
+                <th>Mode</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>UTR / Payer</th>
+                <th>Customer</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adm-orders-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-broadcast">
+        <div class="card" style="max-width:620px">
+          <h3 style="font-size:17.5px;margin-bottom:4px">Send Notification or Broadcast to Merchants</h3>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:18px">Delivers instantly to the merchant's console notification bell AND emails them from <code>securesankalpbharat@gmail.com</code>.</p>
+          <form id="form-broadcast">
+            <div class="field">
+              <label>Recipient</label>
+              <select id="bc-target" class="input"></select>
+            </div>
+            <div class="field">
+              <label>Subject / Alert Title</label>
+              <input id="bc-title" class="input" placeholder="Platform Update / Domain Approved" required>
+            </div>
+            <div class="field">
+              <label>Message Body</label>
+              <textarea id="bc-msg" class="input" rows="4" placeholder="Write your message for the merchant(s)..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-emerald" id="btn-send-bc">Dispatch Notification &amp; Email</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-keys">
+        <div style="margin-bottom:12px;display:flex;justify-content:flex-end">
+          <button type="button" class="btn btn-emerald btn-sm" id="btn-adm-newkey">+ Issue Standalone API Key</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Website</th>
+                <th>Owner</th>
+                <th>Key ID</th>
+                <th>Mode</th>
+                <th>Authorized Domains</th>
+                <th>Limit</th>
+                <th>Active</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="adm-keys-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-team">
+        <div class="split-2">
+          <div class="card">
+            <h3 style="font-size:16.5px;margin-bottom:4px">Add New Administrator</h3>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Grant secure access to <code>/admin/access</code> with hashed credentials.</p>
+            <form id="form-add-admin">
+              <div class="field">
+                <label>Full Name</label>
+                <input id="na-name" class="input" placeholder="Admin Name" required>
+              </div>
+              <div class="field">
+                <label>Admin Email</label>
+                <input id="na-email" class="input" type="email" placeholder="team@securesankalp.in" required>
+              </div>
+              <div class="field">
+                <label>Strong Password <span>(min. 8 chars)</span></label>
+                <input id="na-pass" class="input" type="password" minlength="8" placeholder="••••••••" required>
+              </div>
+              <div class="field">
+                <label>Role</label>
+                <select id="na-role" class="input">
+                  <option value="ADMIN">ADMIN (Domains, Merchants &amp; Ops)</option>
+                  <option value="SUPER_ADMIN">SUPER_ADMIN (Full Access)</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-emerald btn-block" id="btn-create-adm">Add Administrator</button>
+            </form>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table" style="min-width:480px">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Created</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="adm-team-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-settings">
+        <div class="split-2">
+          <div class="card" id="settings-box"></div>
+          <div class="card">
+            <h3 style="font-size:16.5px;margin-bottom:4px">30-Day Encrypted Deleted Accounts Vault</h3>
+            <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px">Deleted accounts stay AES-encrypted here for 30 days and auto-purge permanently if untouched.</p>
+            <div id="vault-box"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-mini-foot">
+      <span>SecureSankalp Governance Console</span>
+      <span>Developed by <strong>Nitish Sharma</strong> · Powered By <strong>#TEAMENTHEM</strong></span>
+    </footer>
+  </div>
+</div>
+
+<script src="/assets/ui.js"></script>
+<script>
+document.getElementById("gate-brand").innerHTML = SS.brandHTML();
+document.getElementById("adm-brand").innerHTML = SS.brandHTML("ADMIN");
+
+var admToken = localStorage.getItem("ss_admin_token") || "";
+var admUsers = [];
+var admOrders = [];
+var admKeys = [];
+var admDomains = [];
+
+var admShell = document.getElementById("admin-shell");
+var admSliderBtn = document.getElementById("btn-adm-slider");
+admSliderBtn.onclick = function () {
+  if (window.innerWidth <= 920) {
+    var op = admShell.classList.toggle("mobile-open");
+    admSliderBtn.classList.toggle("is-active", op);
+  } else {
+    var col = admShell.classList.toggle("collapsed");
+    admSliderBtn.classList.toggle("is-active", col);
+  }
+};
+document.getElementById("adm-backdrop").onclick = function () {
+  admShell.classList.remove("mobile-open");
+  admSliderBtn.classList.remove("is-active");
+};
+
+document.querySelectorAll("#admin-shell .sb-item[data-pane]").forEach(function (b) {
+  b.onclick = function () {
+    var p = b.dataset.pane;
+    document.querySelectorAll("#admin-shell .sb-item[data-pane]").forEach(function (x) { x.classList.remove("active"); });
+    document.querySelectorAll("#admin-shell .pane").forEach(function (el) { el.classList.remove("active"); });
+    b.classList.add("active");
+    document.getElementById("adm-top-title").textContent = b.dataset.title;
+    document.getElementById("pane-" + p).classList.add("active");
+    admShell.classList.remove("mobile-open");
+    if (window.innerWidth <= 920) admSliderBtn.classList.remove("is-active");
+    if (p === "domains") loadAdminDomains();
+    if (p === "radar") loadAdminRadar();
+    if (p === "team") loadAdminTeam();
+    if (p === "settings") { loadAdminSettings(); loadAdminVault(); }
+  };
+});
+
+async function aApi(path, opts) {
+  var o = opts || {};
+  o.headers = Object.assign({ "Authorization": "Bearer " + admToken }, o.headers || {});
+  var r = await fetch(path, o);
+  if (r.status === 401) {
+    admLogout();
+    throw new Error("Session expired");
+  }
+  var d = await r.json().catch(function () { return {}; });
+  if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "Request failed");
+  return d;
+}
+
+function admLogout() {
+  admToken = "";
+  localStorage.removeItem("ss_admin_token");
+  admShell.style.display = "none";
+  document.getElementById("admin-gate").style.display = "flex";
+}
+document.getElementById("btn-adm-logout").onclick = admLogout;
+
+document.getElementById("form-admin-login").onsubmit = async function (e) {
+  e.preventDefault();
+  var err = document.getElementById("adm-err");
+  var btn = document.getElementById("btn-adm-submit");
+  err.textContent = "";
+  btn.disabled = true; btn.textContent = "Verifying...";
+  try {
+    var r = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: document.getElementById("adm-email").value.trim(),
+        password: document.getElementById("adm-pass").value
+      })
+    });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "Invalid credentials");
+    admToken = d.token;
+    localStorage.setItem("ss_admin_token", admToken);
+    document.getElementById("adm-pass").value = "";
+    bootAdmin();
+  } catch (ex) { err.textContent = ex.message; }
+  btn.disabled = false; btn.textContent = "Authenticate →";
+};
+
+async function loadAdminOverview() {
+  var me = await aApi("/api/admin/me");
+  document.getElementById("adm-me-name").textContent = me.admin.name;
+  document.getElementById("adm-me-email").textContent = me.admin.email;
+  document.getElementById("adm-me-role").textContent = me.admin.role;
+
+  var d = await aApi("/api/admin/overview");
+  document.getElementById("health-strip").innerHTML =
+    '<div class="h-pills">' +
+      '<span class="badge ' + (d.imap_ready ? 'badge-PAID' : 'badge-REJECTED') + '">IMAP Fetcher: ' + (d.imap_ready ? 'Active' : 'Missing') + '</span>' +
+      '<span class="badge ' + (d.smtp_ready ? 'badge-PAID' : 'badge-PENDING') + '">Mailer (' + SS.esc(d.smtp_sender) + '): ' + (d.smtp_ready ? 'Ready' : 'Add SMTP_PASSWORD') + '</span>' +
+      '<span class="badge ' + (d.upi_ready ? 'badge-PAID' : 'badge-REJECTED') + '">UPI Payee: ' + (d.upi_ready ? 'Active' : 'Missing') + '</span>' +
+    '</div>' +
+    '<span style="color:var(--muted);font-size:12px">' + d.detections_count + ' key radar detections (' + d.blocked_detections + ' blocked)</span>';
+
+  var uc = document.getElementById("sb-usr-cnt");
+  uc.style.display = d.unapproved_users > 0 ? "inline-block" : "none";
+  uc.textContent = d.unapproved_users;
+
+  var dc = document.getElementById("sb-dom-cnt");
+  dc.style.display = d.domains_pending > 0 ? "inline-block" : "none";
+  dc.textContent = d.domains_pending;
+
+  document.getElementById("adm-kpis").innerHTML =
+    '<div class="kpi"><small>Live Revenue</small><b class="em">' + SS.inr(d.live_revenue) + '</b></div>' +
+    '<div class="kpi"><small>Paid Orders</small><b class="em">' + d.paid_orders + '</b></div>' +
+    '<div class="kpi"><small>Total Orders</small><b>' + d.total_orders + '</b></div>' +
+    '<div class="kpi"><small>Merchants</small><b>' + d.total_users + '</b></div>' +
+    '<div class="kpi"><small>Awaiting Live</small><b class="' + (d.unapproved_users > 0 ? 'am' : 'em') + '">' + d.unapproved_users + '</b></div>' +
+    '<div class="kpi"><small>Pending Domains</small><b class="' + (d.domains_pending > 0 ? 'am' : 'em') + '">' + d.domains_pending + '</b></div>';
+
+  var sRows = (d.websites || []).map(function (w) {
+    return '<tr>' +
+      '<td><strong>' + SS.esc(w.website) + '</strong></td>' +
+      '<td><code class="mono" style="font-size:12px">' + SS.esc(w.domain) + '</code></td>' +
+      '<td>' + w.total + '</td>' +
+      '<td>' + w.paid + '</td>' +
+      '<td style="font-weight:700;color:var(--emerald-dark)">' + SS.inr(w.live_revenue) + '</td>' +
+      '<td style="color:var(--muted)">' + SS.inr(w.test_volume) + '</td>' +
+    '</tr>';
+  }).join("");
+  document.getElementById("adm-sites-tbody").innerHTML = sRows || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:26px">No websites active yet</td></tr>';
+}
+
+async function loadAdminUsers() {
+  admUsers = await aApi("/api/admin/users");
+  var bcSel = document.getElementById("bc-target");
+  bcSel.innerHTML = '<option value="">All Active Merchants (Broadcast to Everyone)</option>' +
+    admUsers.map(function (u) { return '<option value="' + SS.esc(u.user_id) + '">' + SS.esc(u.business_name || u.full_name || u.email) + ' — ' + SS.esc(u.email) + '</option>'; }).join("");
+
+  var rows = admUsers.map(function (u, idx) {
+    var domList = (u.domains_summary || []).join(", ") || (u.use_telegram_bot ? "Telegram Bot" : "—");
+    return '<tr>' +
+      '<td><strong>' + SS.esc(u.business_name || "Profile Pending") + '</strong><div style="font-size:12px;color:var(--muted)">' + SS.esc(u.full_name || u.user_id) + '</div></td>' +
+      '<td><div>' + SS.esc(u.email) + ' ' + (u.email_verified ? '<span class="badge badge-PAID" style="font-size:9.5px;padding:1px 6px">Verified</span>' : '<span class="badge badge-PENDING" style="font-size:9.5px;padding:1px 6px">Unverified</span>') + '</div><div style="font-size:12px;color:var(--muted)">' + (u.phone ? '+91 ' + SS.esc(u.phone) : 'No phone') + '</div></td>' +
+      '<td style="font-size:12px;max-width:200px">' + SS.esc(domList) + '</td>' +
+      '<td><span class="badge ' + (u.live_unlocked ? 'badge-VERIFIED' : 'badge-PENDING') + '">' + (u.live_unlocked ? 'LIVE' : 'TEST ONLY') + '</span></td>' +
+      '<td><span class="badge badge-' + SS.esc(u.status) + '">' + SS.esc(u.status) + '</span></td>' +
+      '<td>' + u.orders_count + ' · <strong>' + SS.inr(u.live_revenue) + '</strong></td>' +
+      '<td><button type="button" class="btn btn-emerald btn-sm" data-usr-idx="' + idx + '">Manage</button></td>' +
+    '</tr>';
+  }).join("");
+  document.getElementById("users-tbody").innerHTML = rows || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:30px">No registered merchants yet</td></tr>';
+
+  document.querySelectorAll("[data-usr-idx]").forEach(function (b) {
+    b.onclick = function () { openMerchantManageModal(admUsers[Number(b.dataset.usrIdx)]); };
+  });
+}
+
+function openMerchantManageModal(u) {
+  var ctrl = SS.modal({
+    title: "Merchant Account · " + (u.business_name || u.full_name || u.email),
+    subtitle: u.user_id + " · " + u.email + (u.phone ? " · +91 " + u.phone : ""),
+    maxWidth: "540px",
+    html:
+      '<div class="secret-reveal">' +
+        '<div class="secret-row"><span>Full Name</span><strong>' + SS.esc(u.full_name || "Not filled yet") + '</strong></div>' +
+        '<div class="secret-row"><span>Email Status</span><span class="badge ' + (u.email_verified ? 'badge-PAID' : 'badge-PENDING') + '">' + (u.email_verified ? 'Verified' : 'Unverified') + '</span></div>' +
+        '<div class="secret-row"><span>Sign-In Provider</span><span>' + SS.esc((u.auth_provider || "email").toUpperCase()) + '</span></div>' +
+        '<div class="secret-row"><span>Telegram Bot</span><span>' + (u.use_telegram_bot ? 'Yes' : 'No') + '</span></div>' +
+        '<div class="secret-row"><span>Domains</span><span style="font-family:var(--mono);font-size:12px">' + SS.esc((u.domains_summary || []).join(", ") || "None") + '</span></div>' +
+        '<div class="secret-row"><span>Orders / Live Revenue</span><strong>' + u.orders_count + ' · ' + SS.inr(u.live_revenue) + '</strong></div>' +
+      '</div>' +
+      '<div class="field"><label>Admin Note <span>(emailed to merchant)</span></label>' +
+        '<input id="m-adm-note" class="input" value="' + SS.esc(u.admin_note || "") + '" placeholder="Live gateway enabled for your business / bot"></div>' +
+      '<div class="ui-modal-actions" style="justify-content:space-between;flex-wrap:wrap">' +
+        '<button type="button" class="btn btn-outline btn-sm" id="btn-toggle-susp">' + (u.status === "SUSPENDED" ? "Reactivate Account" : "Suspend Account") + '</button>' +
+        '<div style="display:flex;gap:8px">' +
+          '<button type="button" class="btn btn-danger" id="btn-live-lock">Lock Live</button>' +
+          '<button type="button" class="btn btn-emerald" id="btn-live-ok">✓ Approve Live Mode</button>' +
+        '</div>' +
+      '</div>'
+  });
+
+  async function setLive(approved) {
+    var note = ctrl.body.querySelector("#m-adm-note").value.trim();
+    await aApi("/api/admin/users/" + encodeURIComponent(u.user_id) + "/live-access", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ live_approved: approved, note: note })
+    });
+    ctrl.close();
+    SS.toast(approved ? "Live gateway approved for merchant" : "Live gateway locked", approved ? "success" : "warn");
+    loadAdminUsers();
+    loadAdminOverview();
+  }
+
+  ctrl.body.querySelector("#btn-live-ok").onclick = function () { setLive(true); };
+  ctrl.body.querySelector("#btn-live-lock").onclick = function () { setLive(false); };
+  ctrl.body.querySelector("#btn-toggle-susp").onclick = async function () {
+    var next = u.status === "SUSPENDED" ? "ACTIVE" : "SUSPENDED";
+    await aApi("/api/admin/users/" + encodeURIComponent(u.user_id) + "/status", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: next })
+    });
+    ctrl.close();
+    SS.toast("Account set to " + next, "info");
+    loadAdminUsers();
+  };
+}
+
+async function loadAdminDomains() {
+  admDomains = await aApi("/api/admin/domains");
+  var rows = admDomains.map(function (d, idx) {
+    var st = d.status === "APPROVED" ? "VERIFIED" : d.status;
+    return '<tr>' +
+      '<td><strong class="mono">' + SS.esc(d.domain) + '</strong><div><a href="' + SS.esc(d.url) + '" target="_blank" style="font-size:11.5px;color:var(--emerald-dark);text-decoration:underline">' + SS.esc(d.url) + '</a></div></td>' +
+      '<td><strong>' + SS.esc(d.business_name || d.owner_name) + '</strong><div style="font-size:11.5px;color:var(--muted)">' + SS.esc(d.owner_email) + '</div></td>' +
+      '<td><span class="badge badge-' + st + '">' + SS.esc(d.status) + '</span></td>' +
+      '<td style="font-size:12.5px">' + SS.esc(d.admin_note || "—") + '</td>' +
+      '<td style="font-size:12px;color:var(--muted)">' + SS.fmtDate(d.created_at) + '</td>' +
+      '<td style="display:flex;gap:6px">' +
+        '<button type="button" class="btn btn-emerald btn-sm" data-dom-app="' + idx + '">Approve</button>' +
+        '<button type="button" class="btn btn-danger btn-sm" data-dom-rej="' + idx + '">Reject</button>' +
+      '</td>' +
+    '</tr>';
+  }).join("");
+  document.getElementById("adm-domains-tbody").innerHTML = rows || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px">No merchant domains submitted yet</td></tr>';
+
+  document.querySelectorAll("[data-dom-app]").forEach(function (b) {
+    b.onclick = async function () {
+      var dom = admDomains[Number(b.dataset.domApp)];
+      await aApi("/api/admin/domains/" + encodeURIComponent(dom.domain_id) + "/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "APPROVE" })
+      });
+      SS.toast("Domain " + dom.domain + " approved & Live unlocked", "success");
+      loadAdminDomains();
+      loadAdminUsers();
+      loadAdminOverview();
+    };
+  });
+  document.querySelectorAll("[data-dom-rej]").forEach(function (b) {
+    b.onclick = async function () {
+      var dom = admDomains[Number(b.dataset.domRej)];
+      await aApi("/api/admin/domains/" + encodeURIComponent(dom.domain_id) + "/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "REJECT", note: "Domain verification failed. Check URL and resubmit." })
+      });
+      SS.toast("Domain " + dom.domain + " rejected", "warn");
+      loadAdminDomains();
+      loadAdminOverview();
+    };
+  });
+}
+
+async function loadAdminRadar() {
+  var list = await aApi("/api/admin/detections");
+  var rows = list.map(function (x) {
+    return '<tr>' +
+      '<td><code class="mono" style="font-size:12px">' + SS.esc(x.key_id) + '</code></td>' +
+      '<td><strong>' + SS.esc(x.website_name) + '</strong><div style="font-size:11px;color:var(--muted)">' + SS.esc(x.owner_email || x.owner_name) + '</div></td>' +
+      '<td><strong class="mono">' + SS.esc(x.detected_domain) + '</strong><div style="font-size:11px;color:var(--muted)">' + SS.esc(x.reason || "") + '</div></td>' +
+      '<td><span class="badge ' + (x.authorized ? "badge-PAID" : "badge-REJECTED") + '">' + (x.authorized ? "Authorized" : "Blocked") + '</span></td>' +
+      '<td>' + x.hits + ' / <span style="color:var(--red);font-weight:700">' + (x.blocked_hits || 0) + '</span></td>' +
+      '<td class="mono" style="font-size:12px">' + SS.esc(x.last_ip || "—") + '</td>' +
+      '<td style="font-size:12px;color:var(--muted)">' + SS.fmtDate(x.last_seen_at) + '</td>' +
+    '</tr>';
+  }).join("");
+  document.getElementById("adm-radar-tbody").innerHTML = rows || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:30px">No API key website detections recorded yet</td></tr>';
+}
+
+async function loadAdminOrders() {
+  var q = document.getElementById("ao-q").value.trim();
+  var mode = document.getElementById("ao-mode").value;
+  var st = document.getElementById("ao-status").value;
+  admOrders = await aApi("/api/admin/orders?q=" + encodeURIComponent(q) + "&mode=" + mode + "&status=" + st);
+
+  var rows = admOrders.map(function (o, idx) {
+    return '<tr>' +
+      '<td><a href="/checkout/' + encodeURIComponent(o.order_ref) + '" target="_blank" class="mono" style="font-weight:700;color:var(--emerald-dark)">' + SS.esc(o.order_ref) + '</a><div style="font-size:11px;color:var(--muted)">' + SS.fmtDate(o.created_at) + '</div></td>' +
+      '<td><strong>' + SS.esc(o.website || "—") + '</strong><div style="font-size:11.5px;color:var(--muted)">' + SS.esc(o.source_domain || "") + '</div></td>' +
+      '<td><div>' + SS.esc(o.owner_name || "Admin") + '</div><div style="font-size:11px;color:var(--muted)">' + SS.esc(o.owner_email || "") + '</div></td>' +
+      '<td><span class="badge badge-' + SS.esc(o.mode || "live") + '">' + SS.esc(o.mode || "live") + '</span></td>' +
+      '<td style="font-weight:700">' + SS.inr(o.unique_amount) + '</td>' +
+      '<td><span class="badge badge-' + SS.esc(o.status) + '">' + SS.esc(o.status) + '</span></td>' +
+      '<td><div class="mono" style="font-size:12px">' + SS.esc(o.utr || o.submitted_utr || "—") + '</div><div style="font-size:11px;color:var(--muted)">' + SS.esc(o.payer || "") + '</div></td>' +
+      '<td><div style="font-size:12px">' + SS.esc(o.customer_email || "—") + '</div></td>' +
+      '<td>' + (o.status !== "PAID" ? '<button type="button" class="btn btn-soft btn-sm" data-mp-idx="' + idx + '">Mark Paid</button>' : '<a href="/checkout/' + encodeURIComponent(o.order_ref) + '" target="_blank" class="btn btn-outline btn-sm">Receipt</a>') + '</td>' +
+    '</tr>';
+  }).join("");
+  document.getElementById("adm-orders-tbody").innerHTML = rows || '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:30px">No orders found</td></tr>';
+
+  document.querySelectorAll("[data-mp-idx]").forEach(function (b) {
+    b.onclick = function () { openManualMarkPaid(admOrders[Number(b.dataset.mpIdx)]); };
+  });
+}
+
+function openManualMarkPaid(o) {
+  SS.modal({
+    title: "Manual UTR Reconciliation · " + o.order_ref,
+    subtitle: SS.inr(o.unique_amount) + " · " + (o.website || ""),
+    html:
+      '<div class="field"><label>Bank UTR / RRN Number</label><input id="mp-utr" class="input mono" value="' + SS.esc(o.submitted_utr || "") + '" placeholder="12-digit UTR number"></div>' +
+      '<div class="field"><label>Payer Name</label><input id="mp-payer" class="input" value="VERIFIED UPI PAYER"></div>' +
+      '<p id="mp-err" class="err-text"></p>' +
+      '<div class="ui-modal-actions"><button type="button" class="btn btn-emerald" id="mp-go">Confirm Paid</button></div>',
+    onMount: function (ctrl) {
+      ctrl.body.querySelector("#mp-go").onclick = async function () {
+        var err = ctrl.body.querySelector("#mp-err");
+        err.textContent = "";
+        try {
+          await aApi("/api/admin/orders/" + encodeURIComponent(o.order_ref) + "/mark-paid", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              utr: ctrl.body.querySelector("#mp-utr").value.trim(),
+              payer: ctrl.body.querySelector("#mp-payer").value.trim()
+            })
+          });
+          ctrl.close();
+          SS.toast("Order marked PAID", "success");
+          loadAdminOrders();
+          loadAdminOverview();
+        } catch (ex) { err.textContent = ex.message; }
+      };
+    }
+  });
+}
+
+document.getElementById("form-broadcast").onsubmit = async function (e) {
+  e.preventDefault();
+  var btn = document.getElementById("btn-send-bc");
+  btn.disabled = true; btn.textContent = "Dispatching...";
+  try {
+    var r = await aApi("/api/admin/notify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        target_user_id: document.getElementById("bc-target").value,
+        title: document.getElementById("bc-title").value.trim(),
+        message: document.getElementById("bc-msg").value.trim()
+      })
+    });
+    document.getElementById("bc-title").value = "";
+    document.getElementById("bc-msg").value = "";
+    SS.toast("Dispatched to " + r.recipients + " merchant(s)", "success");
+  } catch (ex) { SS.toast(ex.message, "error"); }
+  btn.disabled = false; btn.textContent = "Dispatch Notification & Email";
+};
+
+async function loadAdminKeys() {
+  admKeys = await aApi("/api/admin/keys");
+  var rows = admKeys.map(function (k, idx) {
+    return '<tr>' +
+      '<td><strong>' + SS.esc(k.website_name) + '</strong></td>' +
+      '<td>' + SS.esc(k.owner_name) + '</td>' +
+      '<td><code class="mono" style="font-size:12px">' + SS.esc(k.key_id) + '</code></td>' +
+      '<td><span class="badge badge-' + SS.esc(k.mode) + '">' + SS.esc(k.mode) + '</span></td>' +
+      '<td style="font-size:12px">' + SS.esc((k.allowed_domains || []).join(", ") || "Bot / Server") + '</td>' +
+      '<td>₹' + Number(k.amount_limit).toLocaleString("en-IN") + '</td>' +
+      '<td><span class="badge badge-' + (k.active ? 'ACTIVE' : 'SUSPENDED') + '">' + (k.active ? 'Yes' : 'No') + '</span></td>' +
+      '<td><button type="button" class="btn btn-danger btn-sm" data-ak-del="' + idx + '">Revoke</button></td>' +
+    '</tr>';
+  }).join("");
+  document.getElementById("adm-keys-tbody").innerHTML = rows || '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:26px">No keys</td></tr>';
+
+  document.querySelectorAll("[data-ak-del]").forEach(function (b) {
+    b.onclick = async function () {
+      var k = admKeys[Number(b.dataset.akDel)];
+      var ok = await SS.confirm({ title: "Delete API Key?", message: "Delete " + k.key_id + "?", okText: "Delete", danger: true });
+      if (!ok) return;
+      await aApi("/api/admin/keys/" + encodeURIComponent(k.key_id), { method: "DELETE" });
+      SS.toast("Key deleted", "info");
+      loadAdminKeys();
+    };
+  });
+}
+
+document.getElementById("btn-adm-newkey").onclick = function () {
+  SS.modal({
+    title: "Issue Standalone Admin API Key",
+    html:
+      '<div class="field"><label>Mode</label><select id="ak-m" class="input"><option value="live">Live Mode</option><option value="test">Test Mode</option></select></div>' +
+      '<div class="field"><label>Website / Bot Name</label><input id="ak-w" class="input" placeholder="My Website"></div>' +
+      '<div class="field"><label>Authorized Domains (comma separated)</label><input id="ak-d" class="input" placeholder="mysite.com"></div>' +
+      '<div class="field"><label>Max Limit (₹)</label><input id="ak-l" class="input" type="number" value="25000"></div>' +
+      '<div class="ui-modal-actions"><button type="button" class="btn btn-emerald" id="ak-go">Create Key</button></div>',
+    onMount: function (ctrl) {
+      ctrl.body.querySelector("#ak-go").onclick = async function () {
+        var r = await aApi("/api/admin/keys", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: ctrl.body.querySelector("#ak-m").value,
+            website_name: ctrl.body.querySelector("#ak-w").value.trim(),
+            allowed_domains: ctrl.body.querySelector("#ak-d").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean),
+            amount_limit: parseFloat(ctrl.body.querySelector("#ak-l").value) || 10000
+          })
+        });
+        ctrl.close();
+        loadAdminKeys();
+        SS.modal({
+          title: "Save API Key & Secret",
+          html: '<p style="font-size:13.5px;margin-bottom:10px">Key ID: <code class="mono">' + SS.esc(r.key_id) + '</code></p><p style="font-size:13.5px">Key Secret: <code class="mono">' + SS.esc(r.key_secret) + '</code></p><div class="ui-modal-actions"><button type="button" class="btn btn-emerald" id="cp-ak">Copy Secret</button></div>',
+          onMount: function (c2) { c2.body.querySelector("#cp-ak").onclick = function () { SS.copy(r.key_secret, "Key Secret"); }; }
+        });
+      };
+    }
+  });
+};
+
+async function loadAdminTeam() {
+  var list = await aApi("/api/admin/admins");
+  var rows = list.map(function (a) {
+    return '<tr>' +
+      '<td><strong>' + SS.esc(a.name) + '</strong></td>' +
+      '<td>' + SS.esc(a.email) + '</td>' +
+      '<td><span class="badge badge-VERIFIED">' + SS.esc(a.role) + '</span></td>' +
+      '<td style="font-size:12px;color:var(--muted)">' + (a.created_at === "System Master" ? "System Master" : SS.fmtDate(a.created_at)) + '</td>' +
+      '<td>' + (a.admin_id !== "ADM-MASTER" ? '<button type="button" class="btn btn-danger btn-sm" data-rm-adm="' + SS.esc(a.admin_id) + '">Remove</button>' : '') + '</td>' +
+    '</tr>';
+  }).join("");
+  document.getElementById("adm-team-tbody").innerHTML = rows;
+  document.querySelectorAll("[data-rm-adm]").forEach(function (b) {
+    b.onclick = async function () {
+      var ok = await SS.confirm({ title: "Remove Administrator?", message: "Revoke access for this admin immediately?", okText: "Remove", danger: true });
+      if (!ok) return;
+      try {
+        await aApi("/api/admin/admins/" + encodeURIComponent(b.dataset.rmAdm), { method: "DELETE" });
+        SS.toast("Administrator removed", "info");
+        loadAdminTeam();
+      } catch (ex) { SS.toast(ex.message, "error"); }
+    };
+  });
+}
+
+document.getElementById("form-add-admin").onsubmit = async function (e) {
+  e.preventDefault();
+  var btn = document.getElementById("btn-create-adm");
+  btn.disabled = true; btn.textContent = "Adding...";
+  try {
+    await aApi("/api/admin/admins", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: document.getElementById("na-name").value.trim(),
+        email: document.getElementById("na-email").value.trim(),
+        password: document.getElementById("na-pass").value,
+        role: document.getElementById("na-role").value
+      })
+    });
+    document.getElementById("na-name").value = "";
+    document.getElementById("na-email").value = "";
+    document.getElementById("na-pass").value = "";
+    SS.toast("New administrator added", "success");
+    loadAdminTeam();
+  } catch (ex) { SS.toast(ex.message, "error"); }
+  btn.disabled = false; btn.textContent = "Add Administrator";
+};
+
+async function loadAdminSettings() {
+  var s = await aApi("/api/admin/settings");
+  document.getElementById("settings-box").innerHTML =
+    '<h3 style="font-size:17px;margin-bottom:14px">System Engines</h3>' +
+    '<div style="font-size:13px;display:grid;gap:9px;margin-bottom:18px">' +
+      '<div><strong>IMAP Payment Fetcher:</strong> <code class="mono">' + SS.esc(s.imap_user || "Not set") + '</code></div>' +
+      '<div><strong>Outgoing OTP, Links &amp; Receipt Mailer:</strong> <code class="mono">' + SS.esc(s.smtp_user) + '</code> (' + (s.smtp_ready ? 'Connected' : 'Add SMTP_PASSWORD in .env') + ')</div>' +
+      '<div><strong>Google OAuth 2.0:</strong> ' + (s.google_oauth_ready ? 'Configured' : 'Add GOOGLE_CLIENT_ID &amp; SECRET in .env') + '</div>' +
+    '</div>' +
+    '<div class="field"><label>Global Max Order Limit (₹)</label><input id="st-lim" class="input" type="number" value="' + s.amount_limit + '"></div>' +
+    '<button type="button" class="btn btn-emerald" id="btn-save-st">Save Limit</button>';
+
+  document.getElementById("btn-save-st").onclick = async function () {
+    await aApi("/api/admin/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ amount_limit: parseFloat(document.getElementById("st-lim").value) })
+    });
+    SS.toast("Settings saved", "success");
+  };
+}
+
+async function loadAdminVault() {
+  var v = await aApi("/api/admin/vault");
+  if (!v.length) {
+    document.getElementById("vault-box").innerHTML = '<p style="font-size:13px;color:var(--muted)">Vault empty — no accounts pending 30-day purge.</p>';
+    return;
+  }
+  document.getElementById("vault-box").innerHTML = v.map(function (x) {
+    return '<div style="padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;font-size:12.5px">' +
+      '<div><strong class="mono">' + SS.esc(x.user_id) + '</strong> · AES Blob (' + x.encrypted_bytes + ' B)</div>' +
+      '<div style="color:var(--muted)">Auto-Purge: ' + SS.fmtDate(x.purge_after) + '</div>' +
+    '</div>';
+  }).join("");
+}
+
+document.getElementById("btn-sync-imap").onclick = async function () {
+  var btn = document.getElementById("btn-sync-imap");
+  btn.disabled = true; btn.textContent = "Syncing...";
+  try {
+    var r = await aApi("/api/admin/sync-emails", { method: "POST" });
+    SS.toast("Inbox checked — " + r.processed + " new bank email(s) processed", "success");
+    loadAdminOrders();
+    loadAdminOverview();
+  } catch (ex) { SS.toast(ex.message, "error"); }
+  btn.disabled = false; btn.textContent = "Sync Bank Emails";
+};
+
+document.getElementById("btn-test-smtp").onclick = function () {
+  SS.modal({
+    title: "Test securesankalpbharat@gmail.com Mailer",
+    html:
+      '<div class="field"><label>Recipient Email</label><input id="ts-em" class="input" type="email" placeholder="your@email.com"></div>' +
+      '<div class="ui-modal-actions"><button type="button" class="btn btn-emerald" id="ts-go">Send Test Email</button></div>',
+    onMount: function (ctrl) {
+      ctrl.body.querySelector("#ts-go").onclick = async function () {
+        var b = ctrl.body.querySelector("#ts-go");
+        b.disabled = true; b.textContent = "Sending...";
+        try {
+          var r = await aApi("/api/admin/test-email", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: ctrl.body.querySelector("#ts-em").value.trim() })
+          });
+          ctrl.close();
+          SS.toast("Test email delivered to " + r.sent_to, "success");
+        } catch (ex) { SS.toast(ex.message, "error"); b.disabled = false; b.textContent = "Send Test Email"; }
+      };
+    }
+  });
+};
+
+document.getElementById("btn-ao-refresh").onclick = loadAdminOrders;
+document.getElementById("ao-mode").onchange = loadAdminOrders;
+document.getElementById("ao-status").onchange = loadAdminOrders;
+document.getElementById("ao-q").oninput = function () { clearTimeout(window._aoT); window._aoT = setTimeout(loadAdminOrders, 260); };
+
+async function bootAdmin() {
+  document.getElementById("admin-gate").style.display = "none";
+  admShell.style.display = "flex";
+  await loadAdminOverview();
+  await Promise.all([loadAdminUsers(), loadAdminDomains(), loadAdminOrders(), loadAdminKeys()]);
+}
+
+if (admToken) {
+  bootAdmin().catch(function () {});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Portal — SecureSankalp</title>
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+body { background: var(--surface); min-height: 100vh; display: flex; flex-direction: column; }
+.pp-top {
+  background: #ffffff;
+  border-bottom: 1px solid var(--line);
+  height: 64px;
+  display: flex;
+  align-items: center;
+}
+.pp-wrap {
+  max-width: 900px;
+  width: 100%;
+  margin: 42px auto;
+  padding: 0 20px;
+  flex: 1;
+}
+.pp-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+.pp-left {
+  background: #141917;
+  color: #ffffff;
+  padding: 34px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.pp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: #1f2824;
+  border: 1px solid #2e3b35;
+  color: #8be6b6;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.pp-left h1 { font-size: 27px; letter-spacing: -0.7px; line-height: 1.2; margin: 16px 0 10px; }
+.pp-left p { color: #a7b5ae; font-size: 14px; line-height: 1.65; }
+.pp-amt-tag {
+  margin-top: 24px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #1c2320;
+  border: 1px solid #2a342f;
+}
+.pp-amt-tag small { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #95a39c; font-weight: 700; }
+.pp-amt-tag b { display: block; font-size: 32px; font-weight: 800; margin-top: 4px; }
+
+.pp-right { padding: 32px; }
+.pp-paid-box {
+  display: none;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--emerald-soft);
+  border: 1px solid var(--emerald-border);
+  margin-bottom: 16px;
+}
+.pp-paid-box.show { display: block; animation: fadeUp 0.35s ease both; }
+
+.pp-foot {
+  padding: 18px 20px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  background: #ffffff;
+}
+@media (max-width: 780px) {
+  .pp-grid { grid-template-columns: 1fr; }
+  .pp-wrap { margin: 18px auto; }
+}
+</style>
+</head>
+<body>
+<header class="pp-top">
+  <div class="wrap" style="width:100%;display:flex;justify-content:space-between;align-items:center">
+    <a href="/" class="brand-link" id="pp-brand"></a>
+    <span class="badge badge-VERIFIED">Verified Payment Portal</span>
+  </div>
+</header>
+
+<main class="pp-wrap">
+  <div class="pp-grid" id="pp-box">
+    <div class="pp-left">
+      <div>
+        <span class="pp-badge">● <span id="pp-biz">Loading...</span></span>
+        <h1 id="pp-title">Loading payment portal...</h1>
+        <p id="pp-desc"></p>
+        <div class="pp-amt-tag" id="pp-fixed-box" style="display:none">
+          <small>Payable Amount</small>
+          <b id="pp-fixed-val">₹0.00</b>
+        </div>
+      </div>
+      <div style="font-size:12px;color:#899890;margin-top:26px">
+        100% Encrypted UPI Verification · Instant Official Receipt
+      </div>
+    </div>
+
+    <div class="pp-right">
+      <div class="pp-paid-box" id="pp-paid-box"></div>
+
+      <h3 style="font-size:18px;margin-bottom:4px">Enter Payment Details</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:18px">Official fee receipt will be sent automatically to your email.</p>
+
+      <form id="form-pay-now">
+        <div class="field" id="pp-amt-field">
+          <label>Amount (INR)</label>
+          <input id="in-amt" class="input" type="number" min="1" step="0.01" placeholder="Enter amount in ₹">
+        </div>
+        <div class="field">
+          <label>Full Name</label>
+          <input id="in-name" class="input" type="text" placeholder="Your full name" required>
+        </div>
+        <div class="field">
+          <label>Email Address <span>(receives instant fee receipt)</span></label>
+          <input id="in-email" class="input" type="email" placeholder="you@example.com" required>
+        </div>
+        <div class="field">
+          <label>Mobile Number <span>(optional)</span></label>
+          <div class="input-group">
+            <span class="prefix">+91</span>
+            <input id="in-phone" class="input" type="tel" maxlength="10" placeholder="9876543210">
+          </div>
+        </div>
+        <p id="pp-err" class="err-text"></p>
+        <button type="submit" class="btn btn-emerald btn-block btn-lg" id="btn-pay">Proceed to Pay via UPI &rarr;</button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer class="pp-foot">
+  Secured by <strong>SecureSankalp</strong> · Powered By <strong>#TEAMENTHEM</strong> · Developed by <strong>Nitish Sharma</strong>
+</footer>
+
+<script src="/assets/ui.js"></script>
+<script src="/sdk/checkout.js"></script>
+<script>
+document.getElementById("pp-brand").innerHTML = SS.brandHTML();
+var slug = decodeURIComponent(window.location.pathname.split("/").filter(Boolean).pop());
+var pageConfig = null;
+
+document.getElementById("in-phone").addEventListener("input", function (e) {
+  e.target.value = e.target.value.replace(/\D/g, "").slice(0, 10);
+});
+
+(async function loadPage() {
+  try {
+    var r = await fetch("/public/p/" + encodeURIComponent(slug));
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "Page unavailable");
+    pageConfig = d;
+    document.title = d.title + " — " + d.business_name;
+    document.getElementById("pp-biz").textContent = d.business_name || "Verified Merchant";
+    document.getElementById("pp-title").textContent = d.title;
+    document.getElementById("pp-desc").textContent = d.description || "Complete your UPI payment securely below.";
+    if (d.fixed_amount) {
+      document.getElementById("pp-fixed-box").style.display = "block";
+      document.getElementById("pp-fixed-val").textContent = SS.inr(d.fixed_amount);
+      document.getElementById("pp-amt-field").style.display = "none";
+    }
+
+    var qOrd = new URLSearchParams(window.location.search).get("order");
+    if (qOrd) {
+      new SecureSankalp({ order_ref: qOrd }).open();
+    }
+  } catch (ex) {
+    document.getElementById("pp-box").innerHTML = '<div style="padding:46px;text-align:center;grid-column:1/-1"><h2>Payment Portal Unavailable</h2><p style="color:var(--muted);margin-top:8px">' + SS.esc(ex.message) + '</p></div>';
+  }
+})();
+
+document.getElementById("form-pay-now").onsubmit = async function (e) {
+  e.preventDefault();
+  if (!pageConfig) return;
+  var err = document.getElementById("pp-err");
+  var btn = document.getElementById("btn-pay");
+  err.textContent = "";
+  var amt = pageConfig.fixed_amount || parseFloat(document.getElementById("in-amt").value);
+  if (!amt || amt < 1) { err.textContent = "Enter a valid amount"; return; }
+
+  btn.disabled = true;
+  btn.textContent = "Opening UPI Portal...";
+  try {
+    var email = document.getElementById("in-email").value.trim();
+    var phone = document.getElementById("in-phone").value.trim();
+    var name = document.getElementById("in-name").value.trim();
+    var r = await fetch("/public/p/" + encodeURIComponent(slug) + "/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ amount: amt, customer_name: name, customer_email: email, customer_phone: phone })
+    });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "Unable to start payment");
+
+    new SecureSankalp({
+      order_ref: d.order_ref,
+      prefill: { email: email, phone: phone, name: name },
+      onSuccess: function (res) {
+        var box = document.getElementById("pp-paid-box");
+        box.innerHTML =
+          '<strong style="color:var(--emerald-dark);display:block;margin-bottom:4px">✓ Payment Confirmed!</strong>' +
+          '<div style="font-size:13px;color:var(--ink-2)">Amount: <b>' + SS.inr(res.amount) + '</b> · UTR: <code class="mono">' + SS.esc(res.utr) + '</code> · Order: <code class="mono">' + SS.esc(res.order_ref) + '</code></div>';
+        box.classList.add("show");
+      }
+    }).open();
+  } catch (ex) {
+    err.textContent = ex.message;
+  }
+  btn.disabled = false;
+  btn.textContent = "Proceed to Pay via UPI →";
+};
+</script>
+</body>
+</html>

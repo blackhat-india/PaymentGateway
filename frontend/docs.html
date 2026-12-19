@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Developer API &amp; Telegram Bot Docs — SecureSankalp</title>
+<script>
+if (localStorage.getItem("ss_user_token")) {
+  window.location.replace("/dashboard#docs");
+}
+</script>
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.docs-layout {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 36px 22px 20px;
+  display: grid;
+  grid-template-columns: 245px 1fr;
+  gap: 42px;
+  align-items: start;
+}
+.docs-nav {
+  position: sticky;
+  top: 94px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+}
+.docs-nav h5 {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+  color: var(--muted);
+  margin: 10px 8px 6px;
+}
+.docs-nav h5:first-child { margin-top: 2px; }
+.docs-nav a {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.docs-nav a:hover { background: #ffffff; color: var(--emerald-dark); }
+.docs-main { min-width: 0; }
+
+@media (max-width: 900px) {
+  .docs-layout { grid-template-columns: 1fr; gap: 22px; }
+  .docs-nav { position: static; }
+}
+</style>
+</head>
+<body>
+<nav class="topnav" id="site-nav"></nav>
+
+<div id="guest-docs-root"></div>
+
+<footer class="footer" id="site-footer"></footer>
+
+<script src="/assets/ui.js"></script>
+<script src="/assets/footer.js"></script>
+<script src="/sdk/checkout.js"></script>
+<script src="/assets/docs_content.js"></script>
+<script>
+SS.renderNav("site-nav", "docs");
+SS_RENDER_DOCS(document.getElementById("guest-docs-root"), { inDashboard: false });
+</script>
+</body>
+</html>
